@@ -1,0 +1,18 @@
+[
+  {
+    "id": "USR-678862",
+    "username": "amil",
+    "email": "amilsolanki@gmail.com",
+    "fullName": "Amil Solanki",
+    "role": "Director — Infrastructure & Real Estate",
+    "organization": "SAM'S Solution India",
+    "city": "Mumbai",
+    "phone": "",
+    "empCode": "EMP-987",
+    "passwordSalt": "c2391bfe2f6e7f210c5304ed65f27f2d",
+    "passwordHash": "e548d1ebec8c2e7669ede559af859b61e6a82a2a2521584eadeafdce540765d06b6d83928a31f97aa771f1b28173b78f33f56d8671a03d1c7e7e981b2da174a4",
+    "accountCompleted": true,
+    "createdAt": "2026-11-20T16:21:18.794Z",
+    "updatedAt": "2026-11-20T16:21:18.794Z"
+  }
+]

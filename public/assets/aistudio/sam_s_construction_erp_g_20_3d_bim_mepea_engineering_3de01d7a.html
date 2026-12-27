@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAM's Construction ERP — Advanced 3D BIM &amp; MEPEA Engineering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldDeep: '#062B23',
+            emeraldMid: '#0B3F34',
+            ivory: '#F4EEE4',
+            ivoryDark: '#EAE1D2',
+            gold: '#B99A65',
+            goldLight: '#D5BD8E'
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #F4EEE4;
+      color: #062B23;
+    }
+
+    /* Subtle enterprise scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #EAE1D2; }
+    ::-webkit-scrollbar-thumb { background: #B99A65; border-radius: 999px; }
+
+    /* Custom range sliders */
+    input[type="range"].bim-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #D6CBB8;
+      outline: none;
+    }
+    input[type="range"].bim-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #062B23;
+      border: 2px solid #B99A65;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(6, 43, 35, 0.35);
+    }
+
+    /* Toggle switches */
+    .toggle-track {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      position: relative;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+    .toggle-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .toggle-on .toggle-thumb { transform: translateX(16px); }
+
+    #canvas-host canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #DFD5C3;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(6, 43, 35, 0.05);
+    }
+
+    .btn-preset-active {
+      background: #062B23 !important;
+      color: #F4EEE4 !important;
+      border-color: #B99A65 !important;
+    }
+  </style>
+
+  <!-- Three.js & OrbitControls via ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="h-14 shrink-0 bg-emeraldDeep text-ivory border-b-2 border-gold px-3 sm:px-4 flex items-center justify-between gap-2 z-30 shadow-md">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-emeraldMid border border-gold flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-goldLight" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <div class="text-xs sm:text-sm font-extrabold tracking-wide leading-tight truncate">
+          SAM'S <span class="text-goldLight">CONSTRUCTION ERP</span>
+        </div>
+        <div id="top-subtitle" class="text-[10px] text-ivory/75 truncate">
+          Advanced Floor-Wise &amp; Flat-Wise 3D BIM • MEPEA Engineering
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Selector & Controls -->
+    <div class="flex items-center gap-2">
+      <div class="hidden md:flex items-center gap-1.5 bg-emeraldMid border border-gold/50 rounded-lg px-2 py-1">
+        <span class="text-[10px] uppercase tracking-wider text-goldLight font-semibold">Project</span>
+        <select id="project-select" class="bg-transparent text-xs font-semibold text-white outline-none cursor-pointer pr-1">
+          <option value="solanki_g20" class="text-emeraldDeep">Solanki High-Rise Residency — G+20</option>
+          <option value="royal_complex" class="text-emeraldDeep">Royal Mixed-Use Complex (Shops + Tower)</option>
+          <option value="royal_g10" class="text-emeraldDeep">Royal Residency — G+10</option>
+        </select>
+      </div>
+
+      <button id="btn-back-building" class="hidden px-2.5 py-1.5 rounded-lg bg-gold text-emeraldDeep hover:bg-goldLight text-[11px] font-bold transition shadow-sm">
+        ← Back to Building
+      </button>
+
+      <button id="btn-toggle-left" class="lg:hidden px-2 py-1.5 rounded-lg bg-emeraldMid border border-gold/50 text-[11px] font-semibold">
+        Controls
+      </button>
+      <button id="btn-toggle-right" class="lg:hidden px-2 py-1.5 rounded-lg bg-emeraldMid border border-gold/50 text-[11px] font-semibold">
+        Dashboard
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKSPACE -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- LEFT SIDEBAR: NAVIGATION, ADMIN, MEPEA LAYERS & VIEW CONTROLS -->
+    <aside id="left-panel" class="absolute lg:relative inset-y-0 left-0 z-20 w-72 max-w-[86vw] bg-ivory border-r border-[#D8CCB8] flex flex-col overflow-y-auto p-3 gap-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+
+      <!-- Mobile Project Switcher -->
+      <div class="md:hidden card p-2.5">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-emeraldDeep/70 mb-1">Active Project</label>
+        <select id="project-select-mobile" class="w-full rounded-lg border border-[#D8CCB8] bg-ivory/60 px-2 py-1.5 text-xs font-semibold text-emeraldDeep">
+          <option value="solanki_g20">Solanki High-Rise Residency — G+20</option>
+          <option value="royal_complex">Royal Mixed-Use Complex (Shops + Tower)</option>
+          <option value="royal_g10">Royal Residency — G+10</option>
+        </select>
+      </div>
+
+      <!-- Building / Floor / Flat Navigation -->
+      <div class="card p-2.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-emeraldDeep">Building Navigation</h2>
+          <span id="nav-mode-badge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emeraldDeep text-goldLight">BUILDING</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-add-floor" class="px-2 py-1.5 rounded-lg bg-emeraldDeep text-ivory hover:bg-emeraldMid text-[10px] font-bold transition">+ Add Floor</button>
+          <button id="btn-add-flat" class="px-2 py-1.5 rounded-lg border border-gold bg-gold/15 text-emeraldDeep hover:bg-gold/30 text-[10px] font-bold transition">+ Add Flat</button>
+        </div>
+
+        <!-- Quick Zone Filters for G+20 High-Rise -->
+        <div id="zone-filters" class="grid grid-cols-4 gap-1 pt-0.5">
+          <button data-zone="ALL" class="zone-btn px-1 py-1 rounded text-[9px] font-bold bg-emeraldDeep text-goldLight">All</button>
+          <button data-zone="LOW" class="zone-btn px-1 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">G–F6</button>
+          <button data-zone="MID" class="zone-btn px-1 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">F7–F14</button>
+          <button data-zone="HIGH" class="zone-btn px-1 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">F15–R</button>
+        </div>
+
+        <!-- Floor Stack Selector -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] text-emeraldDeep/70 font-semibold">
+            <span>Select Floor (Click to Isolate)</span>
+            <span id="floor-count-label">22 Levels</span>
+          </div>
+          <div id="floor-list" class="max-h-44 overflow-y-auto space-y-1 pr-1"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-add-floor" class="px-2 py-1.5 rounded-lg bg-emeraldDeep text-ivory hover:bg-emeraldMid text-[10px] font-bold transition">+ Add Floor</button>
+          <button id="btn-add-flat" class="px-2 py-1.5 rounded-lg border border-gold bg-gold/15 text-emeraldDeep hover:bg-gold/30 text-[10px] font-bold transition">+ Add Flat</button>
+        </div>
+
+        <!-- Floor Stack Selector -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] text-emeraldDeep/70 font-semibold">
+            <span>Select Floor (Click to Isolate)</span>
+            <span id="floor-count-label">6 Floors</span>
+          </div>
+          <div id="floor-list" class="max-h-40 overflow-y-auto space-y-1 pr-1"></div>
+        </div>
+
+        <!-- Flat Selector -->
+        <div id="flat-nav-section" class="space-y-1 pt-1 border-t border-[#EAE1D2]">
+          <div class="flex items-center justify-between text-[10px] text-emeraldDeep/70 font-semibold">
+            <span>Flats on <span id="selected-floor-name" class="text-emeraldDeep font-bold">Floor 1</span></span>
+            <button id="btn-isolate-floor" class="text-[10px] text-gold font-bold hover:underline">View Floor</button>
+          </div>
+          <div id="flat-list" class="space-y-1 max-h-32 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Five Independently Controllable MEPEA Layers -->
+      <div class="card p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-emeraldDeep">MEPEA Layers</h2>
+          <button id="btn-all-layers" class="text-[10px] font-bold text-gold hover:underline">All On</button>
+        </div>
+
+        <div id="layer-toggles" class="space-y-1">
+          <button data-layer="A" class="layer-toggle w-full flex items-center justify-between px-2 py-1.5 rounded-lg bg-ivory/70 hover:bg-ivoryDark border border-[#E2D8C7] text-left transition">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-emeraldDeep text-ivory text-[10px] font-extrabold flex items-center justify-center">A</span>
+              <div>
+                <div class="text-[11px] font-bold text-emeraldDeep leading-tight">Architectural</div>
+                <div class="text-[9px] text-slate-600">Walls, Slabs, Doors, Labels</div>
+              </div>
+            </div>
+            <div class="toggle-track bg-emeraldDeep toggle-on"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button data-layer="M" class="layer-toggle w-full flex items-center justify-between px-2 py-1.5 rounded-lg bg-ivory/70 hover:bg-ivoryDark border border-[#E2D8C7] text-left transition">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-cyan-700 text-white text-[10px] font-extrabold flex items-center justify-center">M</span>
+              <div>
+                <div class="text-[11px] font-bold text-emeraldDeep leading-tight">Mechanical / HVAC</div>
+                <div class="text-[9px] text-slate-600">AC Units, Ducts, Exhaust</div>
+              </div>
+            </div>
+            <div class="toggle-track bg-cyan-600 toggle-on"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button data-layer="E" class="layer-toggle w-full flex items-center justify-between px-2 py-1.5 rounded-lg bg-ivory/70 hover:bg-ivoryDark border border-[#E2D8C7] text-left transition">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-amber-600 text-white text-[10px] font-extrabold flex items-center justify-center">E</span>
+              <div>
+                <div class="text-[11px] font-bold text-emeraldDeep leading-tight">Electrical</div>
+                <div class="text-[9px] text-slate-600">Lights, Fans, DB/MDB, Trays</div>
+              </div>
+            </div>
+            <div class="toggle-track bg-amber-600 toggle-on"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button data-layer="P" class="layer-toggle w-full flex items-center justify-between px-2 py-1.5 rounded-lg bg-ivory/70 hover:bg-ivoryDark border border-[#E2D8C7] text-left transition">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-blue-700 text-white text-[10px] font-extrabold flex items-center justify-center">P</span>
+              <div>
+                <div class="text-[11px] font-bold text-emeraldDeep leading-tight">Plumbing &amp; Fire</div>
+                <div class="text-[9px] text-slate-600">CW, HW, Drain, Fire Hydrant</div>
+              </div>
+            </div>
+            <div class="toggle-track bg-blue-700 toggle-on"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button data-layer="E2" class="layer-toggle w-full flex items-center justify-between px-2 py-1.5 rounded-lg bg-ivory/70 hover:bg-ivoryDark border border-[#E2D8C7] text-left transition">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-fuchsia-700 text-white text-[10px] font-extrabold flex items-center justify-center">E2</span>
+              <div>
+                <div class="text-[11px] font-bold text-emeraldDeep leading-tight">Electronics &amp; Safety</div>
+                <div class="text-[9px] text-slate-600">Wi-Fi, CCTV, Smoke, Fire</div>
+              </div>
+            </div>
+            <div class="toggle-track bg-fuchsia-700 toggle-on"><div class="toggle-thumb"></div></div>
+          </button>
+        </div>
+
+        <!-- Fan Animation Play/Stop -->
+        <button id="btn-fan-toggle" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-gold/70 bg-gold/10 hover:bg-gold/25 text-emeraldDeep text-[10px] font-bold flex items-center justify-between transition">
+          <span>Ceiling Fan Animation</span>
+          <span id="fan-state-label" class="px-1.5 py-0.5 rounded bg-emeraldDeep text-goldLight text-[9px]">RUNNING</span>
+        </button>
+      </div>
+
+      <!-- Sliders: Exploded Separation, Wall Opacity, Section Clip -->
+      <div class="card p-2.5 space-y-2.5">
+        <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-emeraldDeep">Viewer Controls</h2>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] font-semibold">
+            <span class="text-slate-600">Exploded Floor Separation</span>
+            <span id="val-explode" class="text-emeraldDeep font-bold">1.0 m</span>
+          </div>
+          <input id="slider-explode" type="range" min="0" max="6" step="0.5" value="1" class="bim-slider" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-[10px] font-semibold">
+            <span class="text-slate-600">Wall Transparency / Opacity</span>
+            <span id="val-opacity" class="text-emeraldDeep font-bold">80%</span>
+          </div>
+          <input id="slider-opacity" type="range" min="0" max="100" step="5" value="80" class="bim-slider" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-[#EAE1D2]">
+          <span class="text-[10px] font-bold text-emeraldDeep">Section Clipping Plane</span>
+          <button id="btn-section-clip" class="px-2.5 py-1 rounded-md border border-[#D8CCB8] bg-ivory text-[10px] font-bold text-emeraldDeep transition">
+            OFF
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER 3D THREE.JS BIM VIEWPORT -->
+    <main class="flex-1 relative min-w-0 bg-[#E6DED0]">
+      <div id="canvas-host" class="w-full h-full"></div>
+
+      <!-- Top Floating Breadcrumb & View Presets -->
+      <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+        <div class="pointer-events-auto bg-emeraldDeep/92 backdrop-blur text-ivory border border-gold/60 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-md flex items-center gap-1.5">
+          <span id="breadcrumb-project" class="text-goldLight">Royal Residency</span>
+          <span class="text-ivory/40">/</span>
+          <span id="breadcrumb-context">Complete Building</span>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur border border-[#D8CCB8] rounded-lg p-1 shadow-md">
+          <button data-preset="iso" class="preset-btn btn-preset-active px-2 py-1 rounded text-[10px] font-bold border border-transparent text-emeraldDeep hover:bg-ivory transition">3D Isometric</button>
+          <button data-preset="top" class="preset-btn px-2 py-1 rounded text-[10px] font-bold border border-transparent text-emeraldDeep hover:bg-ivory transition">Top Plan</button>
+          <button data-preset="elevation" class="preset-btn px-2 py-1 rounded text-[10px] font-bold border border-transparent text-emeraldDeep hover:bg-ivory transition">Elevation</button>
+          <button data-preset="section" class="preset-btn px-2 py-1 rounded text-[10px] font-bold border border-transparent text-emeraldDeep hover:bg-ivory transition">Section Cut</button>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Hint -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-none hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldDeep/85 text-ivory/90 border border-gold/40 text-[10px] shadow">
+        <span>Left-Drag: Orbit</span>
+        <span class="text-goldLight">•</span>
+        <span>Right-Drag: Pan</span>
+        <span class="text-goldLight">•</span>
+        <span>Scroll: Zoom</span>
+        <span class="text-goldLight">•</span>
+        <span>Click any 3D component to inspect</span>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: 4-TAB LIVE ENGINEERING DASHBOARD -->
+    <aside id="right-panel" class="absolute lg:relative inset-y-0 right-0 z-20 w-80 sm:w-[340px] max-w-[92vw] bg-ivory border-l border-[#D8CCB8] flex flex-col transition-transform duration-200 translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+
+      <!-- 4 Tabs Header -->
+      <div class="grid grid-cols-4 bg-emeraldDeep p-1.5 gap-1 shrink-0 border-b border-gold">
+        <button data-tab="info" class="dash-tab py-1.5 px-1 rounded text-[9px] font-extrabold uppercase tracking-wide bg-gold text-emeraldDeep transition">Key Info</button>
+        <button data-tab="boq" class="dash-tab py-1.5 px-1 rounded text-[9px] font-extrabold uppercase tracking-wide text-ivory/80 hover:text-white transition">BOQ</button>
+        <button data-tab="drawings" class="dash-tab py-1.5 px-1 rounded text-[9px] font-extrabold uppercase tracking-wide text-ivory/80 hover:text-white transition">Drawings</button>
+        <button data-tab="inspect" class="dash-tab py-1.5 px-1 rounded text-[9px] font-extrabold uppercase tracking-wide text-ivory/80 hover:text-white transition">Inspect</button>
+      </div>
+
+      <!-- Tab Body -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-3">
+
+        <!-- TAB 1: KEY INFORMATION -->
+        <div id="tab-info" class="tab-content space-y-3">
+          <div class="card p-3 space-y-2">
+            <div class="flex items-center justify-between border-b border-[#EAE1D2] pb-1.5">
+              <h3 class="text-xs font-extrabold text-emeraldDeep">Project &amp; Spatial Summary</h3>
+              <span id="info-badge" class="text-[9px] font-bold px-2 py-0.5 rounded bg-gold/20 text-emeraldDeep border border-gold/50">BIM</span>
+            </div>
+            <dl class="grid grid-cols-2 gap-y-1.5 text-[11px]">
+              <dt class="text-slate-500">Project</dt><dd id="info-project" class="text-right font-bold text-emeraldDeep truncate">-</dd>
+              <dt class="text-slate-500">Building</dt><dd id="info-building" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Selected Floor</dt><dd id="info-floor" class="text-right font-bold text-gold">-</dd>
+              <dt class="text-slate-500">Selected Flat</dt><dd id="info-flat" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Carpet Area</dt><dd id="info-carpet" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Built-up Area</dt><dd id="info-builtup" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Floor Elevation</dt><dd id="info-elev" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Floor-to-Floor Ht</dt><dd id="info-height" class="text-right font-semibold text-emeraldDeep">-</dd>
+            </dl>
+          </div>
+
+          <div class="card p-3 space-y-2">
+            <h3 class="text-xs font-extrabold text-emeraldDeep">Room Dimensions (m / mm)</h3>
+            <div class="overflow-hidden rounded-lg border border-[#EAE1D2]">
+              <table class="w-full text-[10px]">
+                <thead class="bg-emeraldDeep text-ivory">
+                  <tr>
+                    <th class="text-left py-1.5 px-2 font-semibold">Room</th>
+                    <th class="text-right py-1.5 px-2 font-semibold">Metres (m)</th>
+                    <th class="text-right py-1.5 px-2 font-semibold">Millimetres</th>
+                  </tr>
+                </thead>
+                <tbody id="room-dims-body" class="divide-y divide-[#EAE1D2] bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MEPEA BOQ -->
+        <div id="tab-boq" class="tab-content hidden space-y-3">
+          <div class="card p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-emeraldDeep">Dynamic MEPEA BOQ</h3>
+              <span class="text-[9px] font-bold text-gold">FROM 3D MODEL</span>
+            </div>
+            <!-- BOQ Scope Filter -->
+            <div class="grid grid-cols-3 gap-1">
+              <button data-scope="FLAT" class="boq-scope-btn px-1.5 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">Flat</button>
+              <button data-scope="FLOOR" class="boq-scope-btn px-1.5 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">Floor</button>
+              <button data-scope="TOWER" class="boq-scope-btn px-1.5 py-1 rounded text-[9px] font-bold bg-emeraldDeep text-goldLight">Full Tower</button>
+            </div>
+            <div id="boq-filters" class="flex flex-wrap gap-1">
+              <button data-cat="ALL" class="boq-filter-btn px-2 py-1 rounded text-[9px] font-bold bg-emeraldDeep text-goldLight">ALL</button>
+              <button data-cat="A" class="boq-filter-btn px-2 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">A</button>
+              <button data-cat="M" class="boq-filter-btn px-2 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">M</button>
+              <button data-cat="E" class="boq-filter-btn px-2 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">E</button>
+              <button data-cat="P" class="boq-filter-btn px-2 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">P</button>
+              <button data-cat="E2" class="boq-filter-btn px-2 py-1 rounded text-[9px] font-bold bg-ivory border border-[#D8CCB8] text-emeraldDeep">E2</button>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-[#EAE1D2]">
+              <table class="w-full text-[9.5px]">
+                <thead class="bg-emeraldDeep text-ivory">
+                  <tr>
+                    <th class="text-left py-1.5 px-1.5">Code</th>
+                    <th class="text-left py-1.5 px-1.5">Description</th>
+                    <th class="text-center py-1.5 px-1">Unit</th>
+                    <th class="text-right py-1.5 px-1">Qty</th>
+                    <th class="text-right py-1.5 px-1.5">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="boq-body" class="divide-y divide-[#EAE1D2] bg-white"></tbody>
+              </table>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-[#EAE1D2]">
+              <span class="text-[11px] font-extrabold text-emeraldDeep">Total Estimated Cost</span>
+              <span id="boq-total" class="text-sm font-extrabold text-emeraldDeep">₹0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: DRAWINGS & SLD -->
+        <div id="tab-drawings" class="tab-content hidden space-y-3">
+          <div class="card p-3 space-y-2">
+            <h3 class="text-xs font-extrabold text-emeraldDeep">High-Rise Electrical Rising Main SLD</h3>
+            <div class="rounded-lg border border-[#D8CCB8] bg-ivory/40 p-2">
+              <svg viewBox="0 0 280 215" class="w-full h-auto">
+                <rect x="65" y="6" width="150" height="26" rx="5" fill="#062B23" stroke="#B99A65" stroke-width="1.5"/>
+                <text x="140" y="18" text-anchor="middle" fill="#F4EEE4" font-size="8" font-weight="700">11kV HT / Transformer / DG Sync</text>
+                <text x="140" y="27" text-anchor="middle" fill="#D5BD8E" font-size="6.5">415V, 50Hz • Main LT Panel (Basement/G)</text>
+
+                <line x1="140" y1="32" x2="140" y2="48" stroke="#062B23" stroke-width="1.5"/>
+                <polygon points="136,44 144,44 140,50" fill="#062B23"/>
+
+                <rect x="68" y="50" width="144" height="24" rx="5" fill="#B99A65" stroke="#062B23" stroke-width="1.2"/>
+                <text x="140" y="65" text-anchor="middle" fill="#062B23" font-size="8.5" font-weight="800">400A/630A Busduct Rising Main</text>
+
+                <line x1="140" y1="74" x2="140" y2="90" stroke="#062B23" stroke-width="1.5"/>
+                <line x1="36" y1="90" x2="244" y2="90" stroke="#062B23" stroke-width="1.5"/>
+
+                <line x1="36" y1="90" x2="36" y2="104" stroke="#062B23" stroke-width="1.3"/>
+                <rect x="8" y="104" width="56" height="40" rx="4" fill="#FFFFFF" stroke="#B99A65" stroke-width="1.3"/>
+                <text x="36" y="118" text-anchor="middle" fill="#062B23" font-size="7.5" font-weight="700">Lower Zone</text>
+                <text x="36" y="129" text-anchor="middle" fill="#64748B" font-size="6.5">G–F6 Feeders</text>
+                <text x="36" y="139" text-anchor="middle" fill="#B99A65" font-size="6" font-weight="700">F7 Transfer</text>
+
+                <line x1="105" y1="90" x2="105" y2="104" stroke="#062B23" stroke-width="1.3"/>
+                <rect x="77" y="104" width="56" height="40" rx="4" fill="#FFFFFF" stroke="#B99A65" stroke-width="1.3"/>
+                <text x="105" y="118" text-anchor="middle" fill="#062B23" font-size="7.5" font-weight="700">Mid Zone</text>
+                <text x="105" y="129" text-anchor="middle" fill="#64748B" font-size="6.5">F8–F13 DBs</text>
+                <text x="105" y="139" text-anchor="middle" fill="#B99A65" font-size="6" font-weight="700">F14 Refuge</text>
+
+                <line x1="175" y1="90" x2="175" y2="104" stroke="#062B23" stroke-width="1.3"/>
+                <rect x="147" y="104" width="56" height="40" rx="4" fill="#FFFFFF" stroke="#B99A65" stroke-width="1.3"/>
+                <text x="175" y="118" text-anchor="middle" fill="#062B23" font-size="7.5" font-weight="700">Upper Zone</text>
+                <text x="175" y="129" text-anchor="middle" fill="#64748B" font-size="6.5">F15–F19 DBs</text>
+                <text x="175" y="139" text-anchor="middle" fill="#B99A65" font-size="6" font-weight="700">F20 Penthouse</text>
+
+                <line x1="244" y1="90" x2="244" y2="104" stroke="#062B23" stroke-width="1.3"/>
+                <rect x="216" y="104" width="56" height="40" rx="4" fill="#FFFFFF" stroke="#B99A65" stroke-width="1.3"/>
+                <text x="244" y="118" text-anchor="middle" fill="#062B23" font-size="7.5" font-weight="700">Roof / Life</text>
+                <text x="244" y="129" text-anchor="middle" fill="#64748B" font-size="6.5">LMR &amp; Pumps</text>
+                <text x="244" y="139" text-anchor="middle" fill="#DC2626" font-size="6" font-weight="700">Fire / Safety</text>
+
+                <rect x="16" y="156" width="248" height="22" rx="4" fill="#EAE1D2" stroke="#D8CCB8"/>
+                <text id="sld-caption" x="140" y="170" text-anchor="middle" fill="#062B23" font-size="7.2" font-weight="600">Solanki High-Rise Residency — G+20 • Busduct + FRLS • IS Standards</text>
+                <text x="140" y="198" text-anchor="middle" fill="#64748B" font-size="6.8">Each Flat: MDB → DB-1 (Light) • DB-2 (Kitchen) • DB-3 (HVAC) • DB-4 (Power/ELV)</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card p-3 space-y-2">
+            <h3 class="text-xs font-extrabold text-emeraldDeep">Engineering Drawing &amp; BIM Import</h3>
+            <p class="text-[9.5px] text-slate-600 leading-snug">
+              Import structural/MEP files to auto-generate or link to the 3D BIM model. Try uploading a <span class="font-bold text-emeraldDeep">.json</span> BIM schema, <span class="font-bold text-emeraldDeep">.glb/.gltf</span>, <span class="font-bold text-emeraldDeep">.ifc</span>, or <span class="font-bold text-emeraldDeep">.dwg/.dxf/.pdf</span>.
+            </p>
+            <label class="block border-2 border-dashed border-gold/70 bg-ivory/50 hover:bg-ivoryDark rounded-lg p-3 text-center cursor-pointer transition">
+              <input id="drawing-upload" type="file" multiple accept=".pdf,.dwg,.dxf,.ifc,.glb,.gltf,.json,.xlsx,.xls" class="hidden" />
+              <div class="text-[11px] font-bold text-emeraldDeep">Click to Import Drawings / BIM</div>
+              <div class="text-[9px] text-slate-600 mt-0.5">JSON (Auto-Build), IFC, GLB, DWG, DXF, PDF</div>
+            </label>
+            <button id="btn-download-sample-json" class="w-full py-1.5 rounded-lg bg-emeraldDeep/10 hover:bg-emeraldDeep/20 text-emeraldDeep text-[10px] font-bold border border-emeraldDeep/20 transition">
+              ⬇ Download Sample BIM Import (.json)
+            </button>
+            <div id="drawing-list" class="space-y-1.5 text-[10px]"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: COMPONENT INSPECTION -->
+        <div id="tab-inspect" class="tab-content hidden space-y-3">
+          <div id="inspect-empty" class="card p-4 text-center space-y-1.5">
+            <div class="text-2xl">📐</div>
+            <div class="text-xs font-bold text-emeraldDeep">No Component Selected</div>
+            <p class="text-[10px] text-slate-500">Click any 3D wall, AC unit, light, fan, conduit, pipe, or sensor in the viewport to inspect its engineering metadata.</p>
+          </div>
+
+          <div id="inspect-detail" class="hidden card p-3 space-y-2.5">
+            <div class="flex items-start justify-between gap-2 border-b border-[#EAE1D2] pb-2">
+              <div>
+                <span id="ins-cat" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emeraldDeep text-goldLight uppercase">E</span>
+                <div id="ins-name" class="text-xs font-extrabold text-emeraldDeep mt-1">LED Light</div>
+                <div id="ins-id" class="text-[10px] font-mono text-gold font-bold">ELE-L1-F101-001</div>
+              </div>
+              <span id="ins-status-pill" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">Pending</span>
+            </div>
+
+            <dl class="grid grid-cols-2 gap-y-1.5 text-[10.5px]">
+              <dt class="text-slate-500">Floor</dt><dd id="ins-floor" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Flat</dt><dd id="ins-flat" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Room</dt><dd id="ins-room" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Elevation</dt><dd id="ins-elev" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Dimensions</dt><dd id="ins-dim" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Material</dt><dd id="ins-mat" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Spec</dt><dd id="ins-spec" class="text-right font-semibold text-emeraldDeep">-</dd>
+              <dt class="text-slate-500">Quantity</dt><dd id="ins-qty" class="text-right font-semibold text-emeraldDeep">1</dd>
+              <dt class="text-slate-500">BOQ Ref</dt><dd id="ins-boq" class="text-right font-mono font-bold text-gold">-</dd>
+            </dl>
+
+            <div class="pt-2 border-t border-[#EAE1D2] space-y-1">
+              <label for="ins-status-select" class="block text-[10px] font-bold uppercase tracking-wider text-emeraldDeep">Installation Status</label>
+              <select id="ins-status-select" class="w-full rounded-lg border border-[#D8CCB8] bg-ivory/60 px-2.5 py-1.5 text-xs font-bold text-emeraldDeep outline-none">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Installed">Installed</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ADD FLOOR MODAL -->
+  <div id="modal-add-floor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-4 space-y-3 bg-white">
+      <div class="flex items-center justify-between border-b border-[#EAE1D2] pb-2">
+        <h3 class="text-sm font-extrabold text-emeraldDeep">Add New Floor</h3>
+        <button id="close-floor-modal" class="text-slate-400 hover:text-emeraldDeep text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div>
+          <label class="block font-bold text-emeraldDeep mb-1">Floor Label</label>
+          <input id="input-floor-name" type="text" placeholder="e.g., Floor 6 / Terrace" class="w-full border border-[#D8CCB8] rounded-lg px-2.5 py-1.5 bg-ivory/40" />
+        </div>
+        <div>
+          <label class="block font-bold text-emeraldDeep mb-1">Floor-to-Floor Height (m)</label>
+          <input id="input-floor-height" type="number" step="0.1" min="2.6" max="5.0" value="3.2" class="w-full border border-[#D8CCB8] rounded-lg px-2.5 py-1.5 bg-ivory/40" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancel-floor-modal" class="px-3 py-1.5 rounded-lg border border-[#D8CCB8] text-xs font-bold text-emeraldDeep">Cancel</button>
+        <button id="confirm-add-floor" class="px-3 py-1.5 rounded-lg bg-emeraldDeep text-goldLight text-xs font-bold">Add Floor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD FLAT MODAL -->
+  <div id="modal-add-flat" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-4 space-y-3 bg-white">
+      <div class="flex items-center justify-between border-b border-[#EAE1D2] pb-2">
+        <h3 class="text-sm font-extrabold text-emeraldDeep">Add Flat to Current Floor</h3>
+        <button id="close-flat-modal" class="text-slate-400 hover:text-emeraldDeep text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div>
+          <label class="block font-bold text-emeraldDeep mb-1">Flat Number</label>
+          <input id="input-flat-number" type="text" placeholder="e.g., 104" class="w-full border border-[#D8CCB8] rounded-lg px-2.5 py-1.5 bg-ivory/40" />
+        </div>
+        <div>
+          <label class="block font-bold text-emeraldDeep mb-1">Flat Configuration</label>
+          <select id="input-flat-type" class="w-full border border-[#D8CCB8] rounded-lg px-2.5 py-1.5 bg-ivory/40 font-semibold">
+            <option value="3 BHK West">3 BHK West</option>
+            <option value="2 BHK East">2 BHK East</option>
+            <option value="3 BHK Corner">3 BHK Corner</option>
+            <option value="Penthouse 3 BHK">Penthouse 3 BHK</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancel-flat-modal" class="px-3 py-1.5 rounded-lg border border-[#D8CCB8] text-xs font-bold text-emeraldDeep">Cancel</button>
+        <button id="confirm-add-flat" class="px-3 py-1.5 rounded-lg bg-emeraldDeep text-goldLight text-xs font-bold">Add Flat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREE.JS & ERP APPLICATION LOGIC -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ---------------------------------------------------------
+    // 1. MULTI-PROJECT INDEPENDENT DATASETS (G+20 & G+10)
+    // ---------------------------------------------------------
+    const FLAT_PRESETS = {
+      '3 BHK West':       { carpet: 1020, builtup: 1200, w: 12.0, d: 10.5, kind: 'res' },
+      '2 BHK East':       { carpet: 790,  builtup: 940,  w: 10.5, d: 9.0,  kind: 'res' },
+      '3 BHK Corner':     { carpet: 1140, builtup: 1340, w: 12.5, d: 11.0, kind: 'res' },
+      '2 BHK North':      { carpet: 810,  builtup: 960,  w: 10.5, d: 9.2,  kind: 'res' },
+      'Penthouse 3 BHK':  { carpet: 1580, builtup: 1850, w: 14.0, d: 12.0, kind: 'res' },
+      'Retail Shop (S)':  { carpet: 420,  builtup: 510,  w: 6.5,  d: 7.5,  kind: 'shop' },
+      'Showroom (Corner)':{ carpet: 880,  builtup: 1050, w: 10.0, d: 9.0,  kind: 'shop' },
+      'Utility / Lobby':  { carpet: 1650, builtup: 1900, w: 15.0, d: 11.0, kind: 'utility' },
+      'Refuge / MEP':     { carpet: 1400, builtup: 1600, w: 14.0, d: 10.5, kind: 'refuge' },
+      'Roof / LMR & OHT': { carpet: 950,  builtup: 1150, w: 12.0, d: 9.5,  kind: 'roof' }
+    };
+
+    const UNIT_RATES = {
+      'A-WALL': 1850, 'A-DOOR': 14500, 'A-WIN': 9500,
+      'M-AC': 42000, 'M-DUCT': 1250, 'M-EXH': 3800,
+      'E-LED': 950, 'E-FAN': 3400, 'E-SOCK': 650, 'E-SW': 1200, 'E-MDB': 18500, 'E-DB': 6800, 'E-CND': 185,
+      'P-CW': 320, 'P-HW': 410, 'P-DRN': 520, 'P-FIRE': 680, 'P-FIX': 8500,
+      'E2-WIFI': 5500, 'E2-CCTV': 4800, 'E2-SMK': 2200, 'E2-EXIT': 3100, 'E2-EXT': 4200
+    };
+
+    function createFlatsForFloor(floorNum, specs) {
+      return specs.map((s, idx) => ({
+        id: `${floorNum}0${idx + 1}`,
+        number: floorNum === 0 ? `G0${idx + 1}` : (floorNum >= 21 ? `R0${idx + 1}` : `${floorNum}0${idx + 1}`),
+        type: s,
+        ...FLAT_PRESETS[s]
+      }));
+    }
+
+    function buildG20Floors() {
+      const list = [];
+      // Ground / B1 Podium Lobby
+      list.push({ num: 0, name: 'G — Lobby & Podium Parking', height: 4.0, zone: 'LOW', kind: 'utility', flats: createFlatsForFloor(0, ['Utility / Lobby']) });
+      for (let n = 1; n <= 20; n++) {
+        if (n === 7) {
+          list.push({ num: n, name: 'F7 — Refuge & Amenity Deck', height: 3.6, zone: 'MID', kind: 'refuge', flats: createFlatsForFloor(n, ['Refuge / MEP']) });
+        } else if (n === 14) {
+          list.push({ num: n, name: 'F14 — Refuge & MEP Transfer', height: 3.6, zone: 'MID', kind: 'refuge', flats: createFlatsForFloor(n, ['Refuge / MEP']) });
+        } else if (n === 20) {
+          list.push({ num: n, name: 'F20 — Penthouse & Sky Lounge', height: 3.8, zone: 'HIGH', kind: 'penthouse', flats: createFlatsForFloor(n, ['Penthouse 3 BHK', 'Penthouse 3 BHK']) });
+        } else {
+          const zone = n <= 6 ? 'LOW' : (n <= 13 ? 'MID' : 'HIGH');
+          list.push({ num: n, name: `F${n} — Residential Floor`, height: 3.1, zone, kind: 'res', flats: createFlatsForFloor(n, ['3 BHK West', '2 BHK East', '3 BHK Corner', '2 BHK North']) });
+        }
+      }
+      // Roof LMR & OHT
+      list.push({ num: 21, name: 'Roof — LMR & Fire/Dom OHT', height: 3.2, zone: 'HIGH', kind: 'roof', flats: createFlatsForFloor(21, ['Roof / LMR & OHT']) });
+      return list;
+    }
+
+    function buildG10Floors() {
+      const list = [
+        { num: 0, name: 'G — Lobby & Parking', height: 3.8, zone: 'LOW', kind: 'utility', flats: createFlatsForFloor(0, ['Utility / Lobby']) }
+      ];
+      for (let n = 1; n <= 10; n++) {
+        const zone = n <= 4 ? 'LOW' : (n <= 7 ? 'MID' : 'HIGH');
+        if (n === 10) {
+          list.push({ num: n, name: 'F10 — Penthouse & Terrace', height: 3.6, zone, kind: 'penthouse', flats: createFlatsForFloor(n, ['Penthouse 3 BHK', '3 BHK Corner']) });
+        } else {
+          list.push({ num: n, name: `F${n} — Residential Floor`, height: 3.2, zone, kind: 'res', flats: createFlatsForFloor(n, ['3 BHK West', '2 BHK East', '3 BHK Corner']) });
+        }
+      }
+      return list;
+    }
+
+    function buildComplexFloors() {
+      const list = [
+        { num: 0, name: 'G — Retail Shops Plaza (4 Shops)', height: 4.2, zone: 'LOW', kind: 'utility', flats: createFlatsForFloor(0, ['Showroom (Corner)', 'Retail Shop (S)', 'Retail Shop (S)', 'Showroom (Corner)']) },
+        { num: 1, name: 'F1 — Commercial Offices / Shops', height: 3.8, zone: 'LOW', kind: 'utility', flats: createFlatsForFloor(1, ['Retail Shop (S)', 'Retail Shop (S)', '3 BHK West']) }
+      ];
+      for (let n = 2; n <= 6; n++) {
+        list.push({ num: n, name: `F${n} — Residential Wing`, height: 3.1, zone: n <= 4 ? 'MID' : 'HIGH', kind: 'res', flats: createFlatsForFloor(n, ['3 BHK West', '2 BHK East', '3 BHK Corner']) });
+      }
+      list.push({ num: 7, name: 'Roof — LMR & Fire/Dom OHT', height: 3.2, zone: 'HIGH', kind: 'roof', flats: createFlatsForFloor(7, ['Roof / LMR & OHT']) });
+      return list;
+    }
+
+    const projects = {
+      solanki_g20: {
+        id: 'solanki_g20',
+        name: 'Solanki High-Rise Residency',
+        building: 'Tower A — G+20 (22 Levels incl. Roof)',
+        floors: buildG20Floors(),
+        drawings: [
+          { name: 'SHR-ARC-G20-MASTER.pdf', disc: 'Architectural', status: 'Approved' },
+          { name: 'SHR-ELE-BUSDUCT-SLD.dwg', disc: 'Electrical', status: 'Verified' },
+          { name: 'SHR-HVAC-VRF-STACK.ifc', disc: 'Mechanical / HVAC', status: 'Verified' },
+          { name: 'SHR-FIRE-HYDRANT-G20.pdf', disc: 'Plumbing & Fire', status: 'Pending Review' }
+        ]
+      },
+      royal_complex: {
+        id: 'royal_complex',
+        name: 'Royal Mixed-Use Complex',
+        building: 'Podium Shops (G+1) + Residential Tower',
+        floors: buildComplexFloors(),
+        drawings: [
+          { name: 'RMC-STR-PODIUM.dwg', disc: 'Structural', status: 'Approved' },
+          { name: 'RMC-SHOP-PLB-GREASE.pdf', disc: 'Plumbing (Shops)', status: 'Verified' },
+          { name: 'RMC-ELE-3PH-METER.dwg', disc: 'Electrical (3-Phase)', status: 'Verified' }
+        ]
+      },
+      royal_g10: {
+        id: 'royal_g10',
+        name: 'Royal Residency',
+        building: 'Block B — G+10 Residential',
+        floors: buildG10Floors(),
+        drawings: [
+          { name: 'RR-ARC-G10.pdf', disc: 'Architectural', status: 'Approved' },
+          { name: 'RR-ELE-SLD-R2.dwg', disc: 'Electrical', status: 'Verified' },
+          { name: 'RR-PLB-RISER.ifc', disc: 'Plumbing', status: 'Pending Review' }
+        ]
+      }
+    };
+
+    // Per-component installation status memory (keyed by project + component ID)
+    const statusMap = {};
+
+    const state = {
+      projectId: 'solanki_g20',
+      mode: 'building', // 'building' | 'floor' | 'flat'
+      selectedFloorNum: 1,
+      selectedFlatId: null,
+      zoneFilter: 'ALL',
+      boqScope: 'TOWER', // 'FLAT' | 'FLOOR' | 'TOWER'
+      explodeMeters: 0.5,
+      wallOpacity: 0.85,
+      sectionClip: false,
+      fanRunning: true,
+      boqFilter: 'ALL',
+      layers: { A: true, M: true, E: true, P: true, E2: true },
+      selectedCompId: null
+    };
+
+    function getProject() { return projects[state.projectId]; }
+    function getFloor(num = state.selectedFloorNum) {
+      return getProject().floors.find(f => f.num === num) || getProject().floors[0];
+    }
+    function getFlat(floor = getFloor()) {
+      return floor.flats.find(fl => fl.id === state.selectedFlatId) || null;
+    }
+
+    // ---------------------------------------------------------
+    // 2. THREE.JS SCENE SETUP
+    // ---------------------------------------------------------
+    const host = document.getElementById('canvas-host');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xEAE1D2);
+
+    const camera = new THREE.PerspectiveCamera(42, host.clientWidth / Math.max(1, host.clientHeight), 0.1, 400);
+    camera.position.set(28, 22, 32);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.localClippingEnabled = true;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+
+    const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.2);
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcabca5, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff9ee, 1.25);
+    sun.position.set(30, 50, 28);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    scene.add(sun);
+
+    const grid = new THREE.GridHelper(60, 30, 0xB99A65, 0xD3C6B0);
+    grid.position.y = -0.05;
+    scene.add(grid);
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    let fans = [];
+    let wallMats = [];
+    let inspectables = [];
+    let boqItems = [];
+    let highlightedMesh = null;
+    let highlightedOrigHex = 0x000000;
+    let camLerp = null;
+
+    // ---------------------------------------------------------
+    // 3. HELPER FACTORIES & COMPONENT REGISTRY
+    // ---------------------------------------------------------
+    function registerComp(mesh, meta) {
+      const key = `${state.projectId}:${meta.id}`;
+      const status = statusMap[key] || 'Pending';
+      mesh.userData.comp = { ...meta, status };
+      inspectables.push(mesh);
+      if (meta.boqCode) {
+        boqItems.push({
+          code: meta.boqCode,
+          desc: meta.name,
+          cat: meta.category,
+          unit: meta.unit || 'No.',
+          qty: meta.qty || 1,
+          rate: UNIT_RATES[meta.boqCode] || 1000
+        });
+      }
+      return mesh;
+    }
+
+    function createLabelSprite(text, bg = '#062B23', fg = '#F4EEE4') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 256, 64);
+      ctx.strokeStyle = '#B99A65';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, 252, 60);
+      ctx.fillStyle = fg;
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 32);
+      const tex = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sprite.scale.set(2.8, 0.7, 1);
+      return sprite;
+    }
+
+    function makeLayerGroups(parent) {
+      const g = {};
+      ['A', 'M', 'E', 'P', 'E2'].forEach(k => {
+        g[k] = new THREE.Group();
+        g[k].name = k;
+        parent.add(g[k]);
+      });
+      return g;
+    }
+
+    function makeWallMat(color = 0xFFFFFF, opacity = state.wallOpacity) {
+      const m = new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.65,
+        transparent: opacity < 0.99,
+        opacity,
+        clippingPlanes: state.sectionClip ? [clipPlane] : []
+      });
+      wallMats.push(m);
+      return m;
+    }
+
+    function makePipe(pts, radius, color, meta) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.35 });
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, pts.length * 4), radius, 8, false), mat);
+      if (meta) registerComp(mesh, meta);
+      return mesh;
+    }
+
+    function makeFan(x, y, z, meta) {
+      const grp = new THREE.Group();
+      grp.position.set(x, y, z);
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.16, 0.14, 0.08, 12),
+        new THREE.MeshStandardMaterial({ color: 0x062B23, emissive: 0x062B23, emissiveIntensity: 0.15 })
+      );
+      registerComp(hub, meta);
+      grp.add(hub);
+      const rotor = new THREE.Group();
+      const bMat = new THREE.MeshStandardMaterial({ color: 0xB99A65, roughness: 0.35 });
+      for (let i = 0; i < 3; i++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.025, 0.14), bMat);
+        const a = (i * Math.PI * 2) / 3;
+        blade.position.set(Math.cos(a) * 0.48, 0, Math.sin(a) * 0.48);
+        blade.rotation.y = -a;
+        rotor.add(blade);
+      }
+      grp.add(rotor);
+      fans.push(rotor);
+      return grp;
+    }
+
+    // ---------------------------------------------------------
+    // 4. DETAILED FLAT 3D BIM BUILDER (ALL 5 MEPEA LAYERS)
+    // ---------------------------------------------------------
+    function buildDetailedFlat(floor, flat, ox = 0, oz = 0, isCompact = false) {
+      const container = new THREE.Group();
+      container.position.set(ox, 0, oz);
+      const L = makeLayerGroups(container);
+
+      const W = flat.w;
+      const D = flat.d;
+      const H = floor.height - 0.15;
+      const fTag = `L${floor.num}-F${flat.number}`;
+      const isShop = flat.kind === 'shop';
+      // Floor Slab & Warm Tile Finish
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(W, 0.18, D),
+        new THREE.MeshStandardMaterial({ color: 0xD8CCB8, roughness: 0.8 })
+      );
+      slab.position.y = -0.09;
+      slab.receiveShadow = true;
+      registerComp(slab, {
+        id: `ARC-${fTag}-SLB`, name: 'RCC Floor Slab', category: 'A', boqCode: 'A-WALL',
+        floor: floor.num, flat: flat.number, room: 'All Rooms', elev: '0.00 m',
+        dim: `${W.toFixed(1)}×${D.toFixed(1)} m`, mat: 'M25 RCC', spec: '180mm Slab', qty: 1, unit: 'Lot'
+      });
+      L.A.add(slab);
+
+      // Perimeter & Internal Partition Walls
+      const extMat = makeWallMat(0xFDFBF7, state.wallOpacity);
+      const intMat = makeWallMat(0xEFE8DC, state.wallOpacity);
+      const wt = 0.16;
+
+      const addWall = (w, h, d, x, y, z, mat, room, idSfx) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        registerComp(m, {
+          id: `ARC-${fTag}-W${idSfx}`, name: 'Brick / Block Wall', category: 'A', boqCode: 'A-WALL',
+          floor: floor.num, flat: flat.number, room, elev: `0–${h.toFixed(2)} m`,
+          dim: `${Math.max(w, d).toFixed(2)}×${h.toFixed(2)} m`, mat: 'AAC Block', spec: '150mm Masonry', qty: 1, unit: 'Sq.m'
+        });
+        L.A.add(m);
+      };
+
+      // Exterior Walls
+      addWall(W, H, wt, 0, H / 2, -D / 2, extMat, 'Perimeter North', 'N');
+      addWall(W, H, wt, 0, H / 2, D / 2, extMat, 'Perimeter South', 'S');
+      addWall(wt, H, D, -W / 2, H / 2, 0, extMat, 'Perimeter West', 'W');
+      addWall(wt, H, D, W / 2, H / 2, 0, extMat, 'Perimeter East', 'E');
+
+      // Internal Partitions defining Living, Dining, Master Bed, Bed 2, Kitchen, Toilets, Balcony, Foyer
+      addWall(wt, H, D * 0.62, -W * 0.14, H / 2, -D * 0.18, intMat, 'Bedroom Partition', 'I1');
+      addWall(W * 0.45, H, wt, -W * 0.27, H / 2, D * 0.05, intMat, 'Master Bed Wall', 'I2');
+      addWall(wt, H, D * 0.36, W * 0.18, H / 2, -D * 0.31, intMat, 'Kitchen / Toilet Wall', 'I3');
+      addWall(W * 0.32, H, wt, W * 0.33, H / 2, -D * 0.12, intMat, 'Kitchen Partition', 'I4');
+
+      // Doors & Windows
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.22), new THREE.MeshStandardMaterial({ color: 0x062B23 }));
+      door.position.set(0.5, 1.05, D / 2);
+      registerComp(door, {
+        id: `ARC-${fTag}-DR1`, name: 'Main Entrance Door', category: 'A', boqCode: 'A-DOOR',
+        floor: floor.num, flat: flat.number, room: 'Foyer', elev: '0.00 m',
+        dim: '1.0×2.1 m', mat: 'Teak Veneer', spec: 'Fire-rated Flush Door', qty: 1
+      });
+      L.A.add(door);
+
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.2, 0.22), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55 }));
+      win.position.set(-W * 0.25, 1.5, -D / 2);
+      registerComp(win, {
+        id: `ARC-${fTag}-WN1`, name: 'UPVC Sliding Window', category: 'A', boqCode: 'A-WIN',
+        floor: floor.num, flat: flat.number, room: 'Bedroom 1', elev: '0.90 m',
+        dim: '2.2×1.2 m', mat: 'UPVC + DGU Glass', spec: 'Acoustic Sliding', qty: 1
+      });
+      L.A.add(win);
+
+      // Room Labels (in detailed view)
+      if (!isCompact) {
+        const rooms = isShop
+          ? [['Display / Retail', 0, 0.8], ['Back Store', -W * 0.28, -D * 0.28], ['Washroom', W * 0.28, -D * 0.28], ['Rolling Shutter', 0, D * 0.42]]
+          : [
+              ['Living / Dining', 0.2, 0.9],
+              ['Master Bedroom', -W * 0.3, D * 0.26],
+              ['Bedroom 2', -W * 0.3, -D * 0.25],
+              ['Kitchen', W * 0.32, -D * 0.3],
+              ['Toilet', W * 0.02, -D * 0.32],
+              ['Balcony', W * 0.36, D * 0.25]
+            ];
+        rooms.forEach(([label, rx, rz]) => {
+          const sp = createLabelSprite(label);
+          sp.position.set(rx, 0.65, rz);
+          L.A.add(sp);
+        });
+      }
+
+      // --- M: MECHANICAL / HVAC ---
+      const acPts = [[-W * 0.3, H - 0.55, D * 0.24], [0.2, H - 0.55, 0.9]];
+      acPts.forEach((p, idx) => {
+        const ac = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.32, 0.28),
+          new THREE.MeshStandardMaterial({ color: 0x0891b2, roughness: 0.35 })
+        );
+        ac.position.set(p[0], p[1], p[2]);
+        registerComp(ac, {
+          id: `MEC-${fTag}-AC0${idx + 1}`, name: 'Split AC Indoor Unit', category: 'M', boqCode: 'M-AC',
+          floor: floor.num, flat: flat.number, room: idx === 0 ? 'Master Bedroom' : 'Living Room',
+          elev: `${p[1].toFixed(2)} m`, dim: '950×320×280 mm', mat: 'ABS / Copper Coil', spec: '1.5 TR Inverter Split', qty: 1
+        });
+        L.M.add(ac);
+      });
+      L.M.add(makePipe([[-W * 0.3, H - 0.35, D * 0.24], [W * 0.3, H - 0.35, 0.8]], 0.09, 0x0891b2, {
+        id: `MEC-${fTag}-DCT1`, name: 'HVAC Supply Duct', category: 'M', boqCode: 'M-DUCT',
+        floor: floor.num, flat: flat.number, room: 'Ceiling Void', elev: `${(H - 0.35).toFixed(2)} m`,
+        dim: '200×150 mm', mat: 'GI Sheet', spec: 'Insulated Ducting', qty: 6, unit: 'Rm'
+      }));
+      const exh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.14), new THREE.MeshStandardMaterial({ color: 0x0e7490 }));
+      exh.position.set(W * 0.32, H - 0.55, -D / 2 + 0.18);
+      registerComp(exh, {
+        id: `MEC-${fTag}-EXH1`, name: 'Kitchen Exhaust Fan', category: 'M', boqCode: 'M-EXH',
+        floor: floor.num, flat: flat.number, room: 'Kitchen', elev: `${(H - 0.55).toFixed(2)} m`,
+        dim: '300×300 mm', mat: 'Metal', spec: '250mm Axial Exhaust', qty: 1
+      });
+      L.M.add(exh);
+
+      // --- E: ELECTRICAL ---
+      const mdb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 0.18), new THREE.MeshStandardMaterial({ color: 0xD97706 }));
+      mdb.position.set(0.2, 1.65, D / 2 - 0.2);
+      registerComp(mdb, {
+        id: `ELE-${fTag}-MDB`, name: 'Main Distribution Board (MDB)', category: 'E', boqCode: 'E-MDB',
+        floor: floor.num, flat: flat.number, room: 'Foyer', elev: '1.65 m',
+        dim: '0.55×0.65 m', mat: 'Powder Coated Steel', spec: '63A TPN + RCCB', qty: 1
+      });
+      L.E.add(mdb);
+
+      const ledPts = [[0.2, 0.9], [-W * 0.3, D * 0.25], [-W * 0.3, -D * 0.25], [W * 0.32, -D * 0.28]];
+      ledPts.forEach((p, idx) => {
+        const led = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16),
+          new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.7 })
+        );
+        led.position.set(p[0], H - 0.12, p[1]);
+        registerComp(led, {
+          id: `ELE-${fTag}-LED0${idx + 1}`, name: 'LED Light', category: 'E', boqCode: 'E-LED',
+          floor: floor.num, flat: flat.number, room: idx === 0 ? 'Living Room' : idx === 3 ? 'Kitchen' : 'Bedroom',
+          elev: `${(H - 0.12).toFixed(2)} m`, dim: 'Ø 220 mm', mat: 'Aluminium/PC', spec: '18W 4000K LED Panel', qty: 1
+        });
+        L.E.add(led);
+      });
+
+      L.E.add(makeFan(0.2, H - 0.32, 0.1, {
+        id: `ELE-${fTag}-FAN1`, name: 'Ceiling Fan', category: 'E', boqCode: 'E-FAN',
+        floor: floor.num, flat: flat.number, room: 'Living Room', elev: `${(H - 0.32).toFixed(2)} m`,
+        dim: '1200 mm Sweep', mat: 'Aluminium', spec: 'BLDC 28W Fan', qty: 1
+      }));
+      L.E.add(makeFan(-W * 0.3, H - 0.32, D * 0.25, {
+        id: `ELE-${fTag}-FAN2`, name: 'Ceiling Fan', category: 'E', boqCode: 'E-FAN',
+        floor: floor.num, flat: flat.number, room: 'Master Bedroom', elev: `${(H - 0.32).toFixed(2)} m`,
+        dim: '1200 mm Sweep', mat: 'Aluminium', spec: 'BLDC 28W Fan', qty: 1
+      }));
+
+      // Electrical Conduit Route
+      L.E.add(makePipe([[0.2, H - 0.14, D / 2 - 0.2], [0.2, H - 0.14, 0.1], [-W * 0.3, H - 0.14, D * 0.25]], 0.035, 0xf59e0b, {
+        id: `ELE-${fTag}-CND1`, name: 'Electrical Conduit', category: 'E', boqCode: 'E-CND',
+        floor: floor.num, flat: flat.number, room: 'Ceiling', elev: `${(H - 0.14).toFixed(2)} m`,
+        dim: '25 mm Ø', mat: 'FRLS PVC', spec: 'Concealed 2.5mm² Cu', qty: 12, unit: 'Rm'
+      }));
+
+      // --- P: PLUMBING (CW Blue, HW Red, Drainage Grey) ---
+      L.P.add(makePipe([[W * 0.02, 0.35, -D / 2 + 0.25], [W * 0.32, 0.35, -D * 0.28]], 0.055, 0x2563eb, {
+        id: `PLB-${fTag}-CW1`, name: 'Cold Water Supply Pipe', category: 'P', boqCode: 'P-CW',
+        floor: floor.num, flat: flat.number, room: 'Toilet / Kitchen', elev: '0.35 m',
+        dim: '25 mm Ø', mat: 'CPVC SDR-11', spec: 'Potable Cold Line', qty: 8, unit: 'Rm'
+      }));
+      L.P.add(makePipe([[W * 0.02, 1.85, -D / 2 + 0.25], [W * 0.22, 1.85, -D * 0.28]], 0.045, 0xdc2626, {
+        id: `PLB-${fTag}-HW1`, name: 'Hot Water Supply Pipe', category: 'P', boqCode: 'P-HW',
+        floor: floor.num, flat: flat.number, room: 'Toilet', elev: '1.85 m',
+        dim: '20 mm Ø', mat: 'Insulated CPVC', spec: 'Geyser Hot Line', qty: 5, unit: 'Rm'
+      }));
+      L.P.add(makePipe([[W * 0.02, 0.15, -D / 2 + 0.35], [W * 0.32, 0.15, -D / 2 + 0.35]], 0.075, 0x64748b, {
+        id: `PLB-${fTag}-DRN1`, name: 'Drainage / Waste Line', category: 'P', boqCode: 'P-DRN',
+        floor: floor.num, flat: flat.number, room: 'Wet Area Shaft', elev: '0.15 m',
+        dim: '110 mm Ø', mat: 'SWR uPVC', spec: 'Soil & Waste Drain', qty: 6, unit: 'Rm'
+      }));
+      L.P.add(makePipe([[-W * 0.45, 1.2, -D / 2 + 0.25], [0.2, 1.2, -D / 2 + 0.25]], 0.055, 0xea580c, {
+        id: `PLB-${fTag}-FIR1`, name: 'Fire Hydrant Sprinkler Line', category: 'P', boqCode: 'P-FIRE',
+        floor: floor.num, flat: flat.number, room: 'Corridor / Wet Riser', elev: '2.75 m',
+        dim: '65 mm Ø', mat: 'GI Class-C Red', spec: 'High-Rise Fire Line', qty: 7, unit: 'Rm'
+      }));
+
+      // --- E2: ELECTRONICS & SAFETY ---
+      const wifi = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xa855f7 }));
+      wifi.position.set(0.6, H - 0.12, 1.2);
+      registerComp(wifi, {
+        id: `ELV-${fTag}-WF1`, name: 'Wi-Fi Access Point', category: 'E2', boqCode: 'E2-WIFI',
+        floor: floor.num, flat: flat.number, room: 'Living Room', elev: `${(H - 0.12).toFixed(2)} m`,
+        dim: 'Ø 180 mm', mat: 'PC Enclosure', spec: 'Wi-Fi 6 Ceiling AP', qty: 1
+      });
+      L.E2.add(wifi);
+
+      const smoke = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0xec4899 }));
+      smoke.position.set(W * 0.25, H - 0.12, -D * 0.22);
+      registerComp(smoke, {
+        id: `ELV-${fTag}-SMK1`, name: 'Smoke Detector', category: 'E2', boqCode: 'E2-SMK',
+        floor: floor.num, flat: flat.number, room: 'Kitchen', elev: `${(H - 0.12).toFixed(2)} m`,
+        dim: 'Ø 120 mm', mat: 'ABS', spec: 'Addressable Photoelectric', qty: 1
+      });
+      L.E2.add(smoke);
+
+      // CCTV Camera + Viewing Cone
+      const cctv = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.16), new THREE.MeshStandardMaterial({ color: 0x7e22ce }));
+      cctv.position.set(0.8, H - 0.4, D / 2 - 0.22);
+      registerComp(cctv, {
+        id: `ELV-${fTag}-CAM1`, name: 'CCTV Dome Camera', category: 'E2', boqCode: 'E2-CCTV',
+        floor: floor.num, flat: flat.number, room: 'Foyer Entrance', elev: `${(H - 0.4).toFixed(2)} m`,
+        dim: '120×90 mm', mat: 'IP66 Metal', spec: '4MP PoE Night Vision', qty: 1
+      });
+      L.E2.add(cctv);
+
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(1.1, 2.2, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+      );
+      cone.position.set(0.8, H - 1.3, D / 2 - 0.9);
+      cone.rotation.x = Math.PI * 0.35;
+      L.E2.add(cone);
+
+      return container;
+    }
+
+    // ---------------------------------------------------------
+    // 5. REBUILD 3D SCENE BASED ON MODE (BUILDING / FLOOR / FLAT)
+    // ---------------------------------------------------------
+    function rebuildScene() {
+      while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
+      fans = [];
+      wallMats = [];
+      inspectables = [];
+      boqItems = [];
+      highlightedMesh = null;
+
+      const proj = getProject();
+
+      if (state.mode === 'building') {
+        let curY = 0;
+        proj.floors.forEach(floor => {
+          const isSel = floor.num === state.selectedFloorNum;
+          const isRefuge = floor.kind === 'refuge';
+          const isRoof = floor.kind === 'roof';
+          const fGroup = new THREE.Group();
+          fGroup.position.y = curY;
+
+          const slabColor = isSel ? 0xB99A65 : (isRefuge ? 0x065F46 : (isRoof ? 0x475569 : 0xD8CCB8));
+          const slab = new THREE.Mesh(
+            new THREE.BoxGeometry(20, 0.24, 14),
+            new THREE.MeshStandardMaterial({ color: slabColor, roughness: 0.7 })
+          );
+          slab.position.y = 0.12;
+          slab.receiveShadow = true;
+          fGroup.add(slab);
+
+          const shellColor = isSel ? 0x0B3F34 : (isRefuge ? 0xD1FAE5 : (floor.kind === 'utility' ? 0xEAE1D2 : 0xFFFFFF));
+          const bodyMat = makeWallMat(shellColor, isSel ? Math.max(0.65, state.wallOpacity) : state.wallOpacity * 0.85);
+          const body = new THREE.Mesh(
+            new THREE.BoxGeometry(isRoof ? 12 : 19.2, floor.height - 0.28, isRoof ? 9 : 13.2),
+            bodyMat
+          );
+          body.position.y = floor.height / 2;
+          body.castShadow = true;
+          registerComp(body, {
+            id: `BLD-L${floor.num}-SHELL`, name: `${floor.name}`, category: 'A', boqCode: 'A-WALL',
+            floor: floor.num, flat: 'All', room: floor.name, elev: `${curY.toFixed(1)} m`,
+            dim: `19.2×13.2×${floor.height.toFixed(1)} m`, mat: isRefuge ? 'Refuge RCC Deck' : 'RCC + AAC',
+            spec: `${floor.flats.length} Unit(s)`, qty: 1, unit: 'Floor'
+          });
+          fGroup.add(body);
+
+          // Add Overhead Tanks on Roof level
+          if (isRoof) {
+            const tankMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+            const t1 = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.2, 20), tankMat);
+            t1.position.set(-2.5, floor.height + 1.0, 0);
+            fGroup.add(t1);
+            const t2 = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 2.0, 20), new THREE.MeshStandardMaterial({ color: 0xea580c }));
+            t2.position.set(2.5, floor.height + 0.9, 0);
+            fGroup.add(t2);
+          }
+
+          // Label key floors in G+20 stack for clean readability
+          if (isSel || isRefuge || isRoof || floor.num === 0 || floor.num === 20 || floor.num % 5 === 0) {
+            const lbl = createLabelSprite(floor.name.split('—')[0].trim(), isSel ? '#B99A65' : (isRefuge ? '#065F46' : '#062B23'), isSel ? '#062B23' : '#F4EEE4');
+            lbl.position.set(11.8, floor.height / 2, 0);
+            fGroup.add(lbl);
+          }
+
+          rootGroup.add(fGroup);
+          curY += floor.height + state.explodeMeters;
+        });
+
+        // Continuous vertical MEPEA risers for High-Rise Tower
+        const topH = curY;
+        const rL = makeLayerGroups(rootGroup);
+        rL.M.add(makePipe([[9.8, 0, -2.5], [9.8, topH, -2.5]], 0.16, 0x0891b2)); // HVAC VRF / Chilled Water Riser
+        rL.E.add(makePipe([[9.8, 0, 2.0], [9.8, topH, 2.0]], 0.18, 0xf59e0b));   // Electrical Busduct Rising Main
+        rL.P.add(makePipe([[-9.8, 0, -2.0], [-9.8, topH, -2.0]], 0.14, 0x2563eb)); // Domestic CW Riser
+        rL.P.add(makePipe([[-9.4, 0, -2.0], [-9.4, topH, -2.0]], 0.12, 0x64748b)); // Drainage SWR Stack
+        rL.P.add(makePipe([[-9.8, 0, 2.0], [-9.8, topH, 2.0]], 0.14, 0xea580c));   // Fire Hydrant Wet Riser
+        rL.E2.add(makePipe([[9.4, 0, -2.0], [9.4, topH, -2.0]], 0.12, 0xa855f7));  // ELV / Fiber Backbone
+      } else if (state.mode === 'floor') {
+        const floor = getFloor();
+        const cols = Math.min(3, Math.max(1, floor.flats.length));
+        const spacingX = 14.5;
+        const spacingZ = 13.0;
+        floor.flats.forEach((fl, i) => {
+          const r = Math.floor(i / cols);
+          const c = i % cols;
+          const ox = (c - (cols - 1) / 2) * spacingX;
+          const oz = (r - (Math.ceil(floor.flats.length / cols) - 1) / 2) * spacingZ;
+          rootGroup.add(buildDetailedFlat(floor, fl, ox, oz, floor.flats.length > 2));
+        });
+      } else if (state.mode === 'flat') {
+        const floor = getFloor();
+        const flat = getFlat(floor) || floor.flats[0];
+        state.selectedFlatId = flat.id;
+        rootGroup.add(buildDetailedFlat(floor, flat, 0, 0, false));
+      }
+
+      applyLayerVisibility();
+      refreshDashboard();
+    }
+
+    function applyLayerVisibility() {
+      rootGroup.traverse(o => {
+        if (['A', 'M', 'E', 'P', 'E2'].includes(o.name)) {
+          o.visible = !!state.layers[o.name];
+        }
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 6. UI RENDERING (LEFT NAV + RIGHT 4-TAB DASHBOARD)
+    // ---------------------------------------------------------
+    function renderNavigation() {
+      const proj = getProject();
+      document.getElementById('floor-count-label').textContent = `${proj.floors.length} Levels`;
+      const fList = document.getElementById('floor-list');
+      const filteredFloors = proj.floors.filter(f => state.zoneFilter === 'ALL' || f.zone === state.zoneFilter);
+      fList.innerHTML = [...filteredFloors].reverse().map(f => {
+        const active = f.num === state.selectedFloorNum;
+        const badgeCls = f.kind === 'refuge' ? 'text-emerald-700 bg-emerald-100' : (f.kind === 'penthouse' ? 'text-amber-800 bg-amber-100' : 'opacity-80');
+        return `
+          <button data-floor="${f.num}" class="floor-item w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-[10.5px] font-semibold transition ${active ? 'bg-emeraldDeep text-goldLight border-gold' : 'bg-white border-[#E2D8C7] text-emeraldDeep hover:bg-ivoryDark'}">
+            <span class="truncate pr-1">${f.name}</span>
+            <span class="text-[8.5px] shrink-0 px-1.5 py-0.5 rounded ${active ? 'bg-gold/25 text-goldLight' : badgeCls}">${f.flats.length}U</span>
+          </button>`;
+      }).join('');
+
+      fList.querySelectorAll('.floor-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedFloorNum = parseInt(btn.dataset.floor, 10);
+          state.selectedFlatId = null;
+          state.mode = 'floor';
+          renderNavigation();
+          rebuildScene();
+          setPreset('iso');
+        });
+      });
+
+      const curFloor = getFloor();
+      document.getElementById('selected-floor-name').textContent = curFloor.name;
+      const flList = document.getElementById('flat-list');
+      flList.innerHTML = curFloor.flats.map(fl => {
+        const active = state.mode === 'flat' && fl.id === state.selectedFlatId;
+        return `
+          <div class="flex items-center gap-1">
+            <button data-flat="${fl.id}" class="flat-item flex-1 flex items-center justify-between px-2 py-1 rounded-md border text-[10.5px] font-semibold transition ${active ? 'bg-gold text-emeraldDeep border-emeraldDeep' : 'bg-white border-[#E2D8C7] text-emeraldDeep hover:bg-ivoryDark'}">
+              <span>Flat ${fl.number}</span>
+              <span class="text-[9px] opacity-80">${fl.type}</span>
+            </button>
+            <button data-del="${fl.id}" title="Remove Flat" class="del-flat px-1.5 py-1 rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 text-[10px] font-bold">×</button>
+          </div>`;
+      }).join('');
+
+      flList.querySelectorAll('.flat-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedFlatId = btn.dataset.flat;
+          state.mode = 'flat';
+          renderNavigation();
+          rebuildScene();
+          setPreset('iso');
+        });
+      });
+
+      flList.querySelectorAll('.del-flat').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (curFloor.flats.length <= 1) return;
+          curFloor.flats = curFloor.flats.filter(x => x.id !== btn.dataset.del);
+          if (state.selectedFlatId === btn.dataset.del) state.selectedFlatId = null;
+          renderNavigation();
+          rebuildScene();
+        });
+      });
+
+      // Back to Building button & Breadcrumbs
+      const backBtn = document.getElementById('btn-back-building');
+      const badge = document.getElementById('nav-mode-badge');
+      document.getElementById('breadcrumb-project').textContent = proj.name;
+      if (state.mode === 'building') {
+        backBtn.classList.add('hidden');
+        badge.textContent = 'BUILDING';
+        document.getElementById('breadcrumb-context').textContent = 'Complete Building Stack';
+      } else if (state.mode === 'floor') {
+        backBtn.classList.remove('hidden');
+        badge.textContent = 'FLOOR';
+        document.getElementById('breadcrumb-context').textContent = curFloor.name;
+      } else {
+        backBtn.classList.remove('hidden');
+        badge.textContent = 'FLAT 3D';
+        const fl = getFlat(curFloor);
+        document.getElementById('breadcrumb-context').textContent = `${curFloor.name} / Flat ${fl ? fl.number : ''}`;
+      }
+    }
+
+    function refreshDashboard() {
+      const proj = getProject();
+      const floor = getFloor();
+      const flat = getFlat(floor);
+      const elev = proj.floors.filter(f => f.num < floor.num).reduce((s, f) => s + f.height, 0);
+
+      // Tab 1: Key Info
+      document.getElementById('info-project').textContent = proj.name;
+      document.getElementById('info-building').textContent = proj.building;
+      document.getElementById('info-floor').textContent = floor.name;
+      document.getElementById('info-flat').textContent = flat ? `Flat ${flat.number} (${flat.type})` : `All ${floor.flats.length} Flats`;
+      document.getElementById('info-carpet').textContent = flat ? `${flat.carpet.toLocaleString()} Sq.Ft` : `${floor.flats.reduce((s, x) => s + x.carpet, 0).toLocaleString()} Sq.Ft`;
+      document.getElementById('info-builtup').textContent = flat ? `${flat.builtup.toLocaleString()} Sq.Ft` : `${floor.flats.reduce((s, x) => s + x.builtup, 0).toLocaleString()} Sq.Ft`;
+      document.getElementById('info-elev').textContent = `+${elev.toFixed(2)} m`;
+      document.getElementById('info-height').textContent = `${floor.height.toFixed(2)} m`;
+      document.getElementById('sld-caption').textContent = `${proj.name} • FRLS Copper Conduits • IS Standards`;
+
+      const dims = [
+        ['Living / Dining', '5.50 × 4.25 m', '5500 × 4250 mm'],
+        ['Master Bedroom',  '4.25 × 3.65 m', '4250 × 3650 mm'],
+        ['Bedroom 2',       '3.65 × 3.35 m', '3650 × 3350 mm'],
+        ['Kitchen',         '3.05 × 3.05 m', '3050 × 3050 mm'],
+        ['Toilets (×2)',    '1.85 × 2.45 m', '1850 × 2450 mm'],
+        ['Balcony',         '1.50 × 3.05 m', '1500 × 3050 mm']
+      ];
+      document.getElementById('room-dims-body').innerHTML = dims.map(d => `
+        <tr>
+          <td class="py-1.5 px-2 font-semibold text-emeraldDeep">${d[0]}</td>
+          <td class="py-1.5 px-2 text-right">${d[1]}</td>
+          <td class="py-1.5 px-2 text-right text-slate-500">${d[2]}</td>
+        </tr>`).join('');
+
+      // Tab 2: Dynamic BOQ scaled by Scope (Flat / Floor / Full Tower)
+      const scaleMult = state.boqScope === 'TOWER' && state.mode !== 'building'
+        ? proj.floors.reduce((s, f) => s + f.flats.length, 0) / Math.max(1, state.mode === 'floor' ? floor.flats.length : 1)
+        : (state.boqScope === 'TOWER' && state.mode === 'building' ? 1 : (state.boqScope === 'FLAT' && flat ? 1 : 1));
+      const grouped = {};
+      boqItems.forEach(it => {
+        if (state.boqFilter !== 'ALL' && it.cat !== state.boqFilter) return;
+        const k = `${it.code}|${it.desc}`;
+        if (!grouped[k]) grouped[k] = { ...it, qty: 0 };
+        grouped[k].qty += Math.max(1, Math.round(it.qty * (state.boqScope === 'TOWER' && state.mode === 'building' ? 1 : scaleMult)));
+      });
+      const rows = Object.values(grouped);
+      let total = 0;
+      document.getElementById('boq-body').innerHTML = rows.map(r => {
+        const amt = r.qty * r.rate;
+        total += amt;
+        return `
+          <tr>
+            <td class="py-1.5 px-1.5 font-mono font-bold text-emeraldDeep">${r.code}</td>
+            <td class="py-1.5 px-1.5">${r.desc}</td>
+            <td class="py-1.5 px-1 text-center text-slate-500">${r.unit}</td>
+            <td class="py-1.5 px-1 text-right font-semibold">${r.qty}</td>
+            <td class="py-1.5 px-1.5 text-right font-bold text-emeraldDeep">₹${amt.toLocaleString('en-IN')}</td>
+          </tr>`;
+      }).join('') || `<tr><td colspan="5" class="py-3 text-center text-slate-500">No items in this category</td></tr>`;
+      document.getElementById('boq-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+
+      // Tab 3: Drawings
+      document.getElementById('drawing-list').innerHTML = proj.drawings.map(d => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-ivory/60 border border-[#EAE1D2]">
+          <div class="min-w-0">
+            <div class="font-bold text-emeraldDeep truncate">${d.name}</div>
+            <div class="text-[9px] text-slate-500">${d.disc}</div>
+          </div>
+          <span class="shrink-0 text-[8.5px] font-bold px-2 py-0.5 rounded-full ${d.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : d.status === 'Verified' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}">${d.status}</span>
+        </div>`).join('');
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll('.dash-tab').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.className = `dash-tab py-1.5 px-1 rounded text-[9px] font-extrabold uppercase tracking-wide transition ${active ? 'bg-gold text-emeraldDeep' : 'text-ivory/80 hover:text-white'}`;
+      });
+      document.querySelectorAll('.tab-content').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 7. CAMERA PRESETS & RAYCAST COMPONENT INSPECTION
+    // ---------------------------------------------------------
+    function setPreset(preset) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('btn-preset-active', b.dataset.preset === preset));
+      const isBldg = state.mode === 'building';
+      const numFloors = getProject().floors.length;
+      const totalH = numFloors * (3.15 + state.explodeMeters);
+      const dist = isBldg ? Math.max(38, totalH * 1.15) : (state.mode === 'floor' ? 28 : 17);
+      const midY = isBldg ? totalH * 0.48 : 1.4;
+
+      const presets = {
+        iso:       { pos: [dist * 0.85, midY + dist * 0.42, dist * 1.05], target: [0, midY, 0] },
+        top:       { pos: [0, midY + dist * 1.35, 0.05], target: [0, isBldg ? midY : 0, 0] },
+        elevation: { pos: [0, midY + 1, dist * 1.35], target: [0, midY, 0] },
+        section:   { pos: [-dist * 1.1, midY + 3, 2], target: [0, midY, 0] }
+      };
+      const p = presets[preset];
+      if (p) camLerp = { pos: new THREE.Vector3(...p.pos), target: new THREE.Vector3(...p.target) };
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPt = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', e => { downPt = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 5) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const visibleTargets = inspectables.filter(o => {
+        let p = o;
+        while (p) { if (!p.visible) return false; p = p.parent; }
+        return true;
+      });
+      const hits = raycaster.intersectObjects(visibleTargets, false);
+      if (highlightedMesh && highlightedMesh.material?.emissive) {
+        highlightedMesh.material.emissive.setHex(highlightedOrigHex);
+      }
+      if (!hits.length) return;
+
+      const mesh = hits[0].object;
+      const c = mesh.userData.comp;
+      if (!c) return;
+      highlightedMesh = mesh;
+      if (mesh.material?.emissive) {
+        highlightedOrigHex = mesh.material.emissive.getHex();
+        mesh.material.emissive.setHex(0xB99A65);
+      }
+
+      state.selectedCompId = c.id;
+      document.getElementById('inspect-empty').classList.add('hidden');
+      document.getElementById('inspect-detail').classList.remove('hidden');
+      document.getElementById('ins-cat').textContent = c.category;
+      document.getElementById('ins-name').textContent = c.name;
+      document.getElementById('ins-id').textContent = c.id;
+      document.getElementById('ins-floor').textContent = c.floor;
+      document.getElementById('ins-flat').textContent = c.flat;
+      document.getElementById('ins-room').textContent = c.room;
+      document.getElementById('ins-elev').textContent = c.elev;
+      document.getElementById('ins-dim').textContent = c.dim;
+      document.getElementById('ins-mat').textContent = c.mat;
+      document.getElementById('ins-spec').textContent = c.spec;
+      document.getElementById('ins-qty').textContent = c.qty;
+      document.getElementById('ins-boq').textContent = c.boqCode || '-';
+      const curStatus = statusMap[`${state.projectId}:${c.id}`] || 'Pending';
+      document.getElementById('ins-status-select').value = curStatus;
+      document.getElementById('ins-status-pill').textContent = curStatus;
+      openTab('inspect');
+    });
+
+    // ---------------------------------------------------------
+    // 8. EVENT LISTENERS
+    // ---------------------------------------------------------
+    function switchProject(id) {
+      state.projectId = id;
+      state.mode = 'building';
+      state.selectedFloorNum = 1;
+      state.selectedFlatId = null;
+      document.getElementById('project-select').value = id;
+      document.getElementById('project-select-mobile').value = id;
+      renderNavigation();
+      rebuildScene();
+      setPreset('iso');
+    }
+    document.getElementById('project-select').addEventListener('change', e => switchProject(e.target.value));
+    document.getElementById('project-select-mobile').addEventListener('change', e => switchProject(e.target.value));
+
+    document.getElementById('btn-back-building').addEventListener('click', () => {
+      state.mode = 'building';
+      state.selectedFlatId = null;
+      renderNavigation();
+      rebuildScene();
+      setPreset('iso');
+    });
+    document.getElementById('btn-isolate-floor').addEventListener('click', () => {
+      state.mode = 'floor';
+      state.selectedFlatId = null;
+      renderNavigation();
+      rebuildScene();
+      setPreset('iso');
+    });
+
+    // MEPEA Layer Toggles
+    const trackColors = { A: 'bg-emeraldDeep', M: 'bg-cyan-600', E: 'bg-amber-600', P: 'bg-blue-700', E2: 'bg-fuchsia-700' };
+    document.querySelectorAll('.layer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.layer;
+        state.layers[k] = !state.layers[k];
+        const t = btn.querySelector('.toggle-track');
+        t.classList.toggle('toggle-on', state.layers[k]);
+        t.classList.toggle(trackColors[k], state.layers[k]);
+        applyLayerVisibility();
+      });
+    });
+    document.getElementById('btn-all-layers').addEventListener('click', () => {
+      document.querySelectorAll('.layer-toggle').forEach(btn => {
+        const k = btn.dataset.layer;
+        state.layers[k] = true;
+        const t = btn.querySelector('.toggle-track');
+        t.classList.add('toggle-on', trackColors[k]);
+      });
+      applyLayerVisibility();
+    });
+
+    // Drawing Upload UI + JSON Auto-BIM Generator
+    document.getElementById('drawing-upload').addEventListener('change', e => {
+      const proj = getProject();
+      [...e.target.files].forEach(file => {
+        if (file.name.toLowerCase().endsWith('.json')) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (data.floors && Array.isArray(data.floors)) {
+                const newId = 'imported_' + Date.now();
+                projects[newId] = {
+                  id: newId,
+                  name: data.name || file.name.replace('.json', ''),
+                  building: data.building || 'Imported Structural + MEP Model',
+                  floors: data.floors,
+                  drawings: [{ name: file.name, disc: 'Auto-Generated BIM', status: 'Verified' }]
+                };
+                ['project-select', 'project-select-mobile'].forEach(selId => {
+                  const opt = document.createElement('option');
+                  opt.value = newId;
+                  opt.textContent = projects[newId].name;
+                  if (selId === 'project-select') opt.className = 'text-emeraldDeep';
+                  document.getElementById(selId).appendChild(opt);
+                });
+                switchProject(newId);
+                return;
+              }
+            } catch (err) {
+              console.error('Invalid BIM JSON:', err);
+            }
+          };
+          reader.readAsText(file);
+        } else {
+          proj.drawings.unshift({ name: file.name, disc: 'Uploaded Drawing', status: 'Pending Review' });
+          refreshDashboard();
+        }
+      });
+      e.target.value = '';
+    });
+
+    // Download Sample JSON Schema for Auto-BIM Import
+    document.getElementById('btn-download-sample-json').addEventListener('click', () => {
+      const sample = {
+        name: "Custom Complex (Auto-Imported)",
+        building: "G+3 Shops & Flats",
+        floors: [
+          { num: 0, name: "G — Retail Shops", height: 4.2, zone: "LOW", kind: "utility", flats: createFlatsForFloor(0, ["Showroom (Corner)", "Retail Shop (S)"]) },
+          { num: 1, name: "F1 — Residential", height: 3.1, zone: "LOW", kind: "res", flats: createFlatsForFloor(1, ["3 BHK West", "2 BHK East"]) },
+          { num: 2, name: "F2 — Residential", height: 3.1, zone: "MID", kind: "res", flats: createFlatsForFloor(2, ["3 BHK West", "2 BHK East"]) },
+          { num: 3, name: "Roof — OHT & LMR", height: 3.2, zone: "HIGH", kind: "roof", flats: createFlatsForFloor(3, ["Roof / LMR & OHT"]) }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sams-erp-bim-sample.json';
+      a.click();
+    });
+
+    // Inspection Status Update
+    document.getElementById('ins-status-select').addEventListener('change', e => {
+      if (!state.selectedCompId) return;
+      statusMap[`${state.projectId}:${state.selectedCompId}`] = e.target.value;
+      document.getElementById('ins-status-pill').textContent = e.target.value;
+    });
+
+    // Admin Modals: Add Floor & Add Flat
+    const mFloor = document.getElementById('modal-add-floor');
+    const mFlat = document.getElementById('modal-add-flat');
+    document.getElementById('btn-add-floor').addEventListener('click', () => mFloor.classList.remove('hidden'));
+    ['close-floor-modal', 'cancel-floor-modal'].forEach(id => document.getElementById(id).addEventListener('click', () => mFloor.classList.add('hidden')));
+    document.getElementById('confirm-add-floor').addEventListener('click', () => {
+      const proj = getProject();
+      const nextNum = Math.max(...proj.floors.map(f => f.num)) + 1;
+      const name = document.getElementById('input-floor-name').value.trim() || `Floor ${nextNum}`;
+      const height = parseFloat(document.getElementById('input-floor-height').value) || 3.2;
+      proj.floors.push({ num: nextNum, name, height, flats: createFlatsForFloor(nextNum, ['3 BHK West', '2 BHK East']) });
+      state.selectedFloorNum = nextNum;
+      mFloor.classList.add('hidden');
+      renderNavigation();
+      rebuildScene();
+    });
+
+    document.getElementById('btn-add-flat').addEventListener('click', () => mFlat.classList.remove('hidden'));
+    ['close-flat-modal', 'cancel-flat-modal'].forEach(id => document.getElementById(id).addEventListener('click', () => mFlat.classList.add('hidden')));
+    document.getElementById('confirm-add-flat').addEventListener('click', () => {
+      const floor = getFloor();
+      const num = document.getElementById('input-flat-number').value.trim() || `${floor.num}0${floor.flats.length + 1}`;
+      const type = document.getElementById('input-flat-type').value;
+      floor.flats.push({ id: `${floor.num}-${Date.now()}`, number: num, type, ...FLAT_PRESETS[type] });
+      mFlat.classList.add('hidden');
+      renderNavigation();
+      rebuildScene();
+    });
+
+    // Mobile Drawers
+    document.getElementById('btn-toggle-left').addEventListener('click', () => document.getElementById('left-panel').classList.toggle('-translate-x-full'));
+    document.getElementById('btn-toggle-right').addEventListener('click', () => document.getElementById('right-panel').classList.toggle('translate-x-full'));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = host.clientWidth / Math.max(1, host.clientHeight);
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    });
+
+    // ---------------------------------------------------------
+    // 9. ANIMATION LOOP & BOOT
+    // ---------------------------------------------------------
+    function animate() {
+      requestAnimationFrame(animate);
+      if (state.fanRunning) fans.forEach(f => { f.rotation.y += 0.14; });
+      if (camLerp) {
+        camera.position.lerp(camLerp.pos, 0.08);
+        controls.target.lerp(camLerp.target, 0.08);
+        if (camera.position.distanceTo(camLerp.pos) < 0.1) camLerp = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    renderNavigation();
+    rebuildScene();
+    setPreset('iso');
+    animate();
+  </script>
+</body>
+</html>

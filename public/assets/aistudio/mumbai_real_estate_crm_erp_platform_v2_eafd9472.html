@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mumbai BuildCRM Pro – Construction & Real Estate ERP (MahaRERA / BMC / IGR)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+  body { font-family: 'Inter', system-ui, sans-serif; background-color: #020617; color: #f1f5f9; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .in { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: .5rem; padding: .45rem .65rem; font-size: .78rem; color: #f8fafc; transition: border-color .15s; }
+  .in:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 2px rgba(249,115,22,0.18); }
+  .b { padding: .42rem .75rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; border: 1px solid #334155; transition: all .15s; display: inline-flex; align-items: center; gap: .38rem; cursor: pointer; }
+  .b:hover { filter: brightness(1.12); }
+  .b:disabled { opacity: .45; cursor: not-allowed; }
+  .c { background: #0f172a; border: 1px solid #1e293b; border-radius: .85rem; padding: 1rem; }
+  .s { color: #94a3b8; font-size: 11px; line-height: 1.35; }
+  .badge { padding: 2px 8px; border-radius: 9999px; font-size: 10px; font-weight: 600; border: 1px solid; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  @media print {
+    body > *:not(#md) { display: none !important; }
+    #md { position: static !important; background: #fff !important; display: block !important; }
+    #md * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+    .np { display: none !important; }
+  }
+</style>
+</head>
+<body class="h-full flex flex-col overflow-hidden text-sm">
+
+<!-- TOP HEADER -->
+<header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 z-20">
+  <div class="flex items-center gap-3">
+    <div class="bg-gradient-to-br from-orange-500 to-amber-600 text-slate-950 w-9 h-9 rounded-lg flex items-center justify-center text-lg shadow-md shadow-orange-500/20">
+      <i class="fa-solid fa-city"></i>
+    </div>
+    <div>
+      <div class="font-extrabold text-base md:text-lg leading-4 tracking-tight">Mumbai<span class="text-orange-400">BuildCRM</span> <span class="text-[10px] bg-orange-500/15 text-orange-300 border border-orange-500/30 px-1.5 py-0.5 rounded ml-1 font-semibold">PRO ERP</span></div>
+      <div class="text-[10px] text-slate-400 uppercase tracking-wider mt-0.5">Construction & Real Estate CRM · MahaRERA · BMC · IGR</div>
+    </div>
+    <select id="gp" class="in !w-auto hidden md:block ml-2 bg-slate-950 font-medium" onchange="G=this.value;go(T)"></select>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <div class="relative hidden lg:block">
+      <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-3 top-2.5"></i>
+      <input id="gsearch" class="in !pl-8 !w-56 !bg-slate-950" placeholder="Global search (unit, PAN, name)..." onkeyup="if(event.key==='Enter')globalSearch(this.value)">
+    </div>
+    <span class="hidden xl:flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 rounded-lg text-[11px] text-emerald-300 font-medium">
+      <i class="fa-solid fa-shield-halved"></i> 70% Escrow & Sec 13 Active
+    </span>
+    <button class="b bg-orange-500 hover:bg-orange-400 text-slate-950 border-orange-400" onclick="openForm('leads')">
+      <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Quick Lead</span>
+    </button>
+    <button class="b bg-slate-800" title="Statutory & Tax Settings" onclick="cfgForm()">
+      <i class="fa-solid fa-gear"></i>
+    </button>
+    <div class="hidden xl:block text-left border-l border-slate-800 pl-3">
+      <p class="text-xs font-semibold text-slate-200">Rohan Deshmukh</p>
+      <p class="text-[10px] text-orange-400">VP – Sales, CRM & Project Controls</p>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="flex flex-1 overflow-hidden">
+  <!-- SIDEBAR -->
+  <aside class="w-14 md:w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between shrink-0">
+    <nav id="nav" class="p-2 space-y-0.5 overflow-y-auto"></nav>
+    <div class="p-3 border-t border-slate-800 text-[11px] text-slate-400 hidden md:block space-y-1.5 bg-slate-950/40">
+      <div class="flex items-center justify-between">
+        <span class="text-emerald-400 font-semibold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5"></span>ERP Engine Live</span>
+        <span class="mono text-[10px] text-slate-500">v2.4-MUM</span>
+      </div>
+      <div>Currency: INR (₹) · MahaRERA / BMC / IGR</div>
+      <div class="grid grid-cols-3 gap-1 pt-1">
+        <button class="b bg-slate-800 !px-2 !py-1 justify-center text-[10px]" onclick="bak()" title="Download JSON Backup"><i class="fa-solid fa-download"></i> Bak</button>
+        <button class="b bg-slate-800 !px-2 !py-1 justify-center text-[10px]" onclick="rst()" title="Restore JSON"><i class="fa-solid fa-upload"></i> Rst</button>
+        <button class="b bg-slate-800 hover:bg-rose-950 hover:text-rose-300 !px-2 !py-1 justify-center text-[10px]" onclick="resetAll()" title="Reset Demo"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT AREA -->
+  <main id="main" class="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-950"></main>
+</div>
+
+<!-- MODAL -->
+<div id="md" style="display:none" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 items-center justify-center p-4" onclick="if(event.target===this)cm()">
+  <div id="mw" class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+    <div class="flex justify-between items-center px-5 py-3.5 border-b border-slate-800 shrink-0">
+      <h3 id="mt" class="font-bold text-base text-white"></h3>
+      <button class="np text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800" onclick="cm()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="mb" class="p-5 overflow-y-auto"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="tt" style="display:none" class="fixed bottom-4 right-4 z-[60] bg-emerald-600 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl border border-white/10"></div>
+<input type="file" id="fx" class="hidden">
+
+<script>
+/* ============ CORE UTILITIES ============ */
+const K = 'mumbaiBuildCRM_pro_v2';
+const $ = s => document.querySelector(s);
+let G = 'all', T = 'dashboard', F = {}, CQ = '', CHT1 = null, CHT2 = null, D;
+
+const today = () => new Date().toISOString().slice(0, 10);
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const diff = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+const inr = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+const cr = n => {
+  const v = Math.abs(n || 0), s = n < 0 ? '-' : '';
+  return v >= 1e7 ? s + '₹' + (v / 1e7).toFixed(2) + ' Cr' : v >= 1e5 ? s + '₹' + (v / 1e5).toFixed(2) + ' L' : s + inr(v);
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sum = (a, f) => a.reduce((t, x) => t + (+f(x) || 0), 0);
+const save = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} };
+const toast = (m, bad) => {
+  const t = $('#tt');
+  t.innerHTML = `<i class="fa-solid fa-${bad ? 'circle-exclamation' : 'circle-check'} mr-1.5"></i>${esc(m)}`;
+  t.style.background = bad ? '#be123c' : '#059669';
+  t.style.display = 'block';
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.style.display = 'none', 3200);
+};
+const bt = (l, f, c = 'bg-slate-800 text-slate-200') => `<button type="button" class="b ${c}" onclick="${f}">${l}</button>`;
+const ib = (i, f, c = 'text-slate-300', ti = '') => `<button type="button" title="${esc(ti)}" class="px-2 py-1 hover:bg-slate-800 rounded-md transition ${c}" onclick="${f}"><i class="fa-solid fa-${i}"></i></button>`;
+
+const bd = s => {
+  const str = String(s || '');
+  let cls = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+  if (/Overdue|NCPR|Breach|Open|Not |Reject|Blocked|High|Pending Docs/.test(str)) cls = 'bg-rose-500/10 text-rose-300 border-rose-500/30';
+  else if (/Pending|Draft|Review|Hold|Progress|Raised|Negotiation|Scheduled|New|Qualified|Applied|Stamp|Proposed|Sanctioned|Medium|Part/.test(str)) cls = 'bg-amber-500/10 text-amber-300 border-amber-500/30';
+  else if (/Lost|Cancel|Handover|Closed/.test(str)) cls = 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+  return `<span class="badge ${cls}">${esc(str)}</span>`;
+};
+
+const tbl = (h, r) => `<div class="c !p-0 overflow-x-auto"><table class="w-full text-xs text-left border-collapse"><thead class="bg-slate-900/90 text-slate-400 border-b border-slate-800"><tr>${h.map(x => `<th class="p-3 font-semibold uppercase tracking-wider text-[10px]">${x}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-800/80">${r}</tbody></table></div>`;
+
+const unit = n => D.units.find(u => u.no === n);
+const projObj = name => D.projects.find(p => p.name === name);
+const pj = r => r.project || unit(r.unit)?.project || D.leads.find(l => l.name === (r.lead || r.customer))?.project || D.bookings.find(b => b.customer === r.customer)?.project;
+const vis = a => G === 'all' ? a : a.filter(r => pj(r) === G);
+const gr = u => (unit(u)?.type === 'Retail Shop' ? D.cfg.gstC : D.cfg.gst) / 100;
+const gross = c => (+c.amount || 0) * (1 + gr(c.unit));
+const isOd = c => c.status === 'Demand Raised' && c.due < today();
+const late = c => isOd(c) ? gross(c) * (D.cfg.mclr + 2) / 100 * Math.max(1, diff(today(), c.due)) / 365 : 0;
+const nid = (p, m) => p + '-' + (Math.max(1000, ...D[m].map(x => +String(x.id).split('-')[1] || 0)) + 1);
+const dl = (n, c, t) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: t })); a.download = n; a.click(); };
+const csv = (n, h, r) => dl(n, [h, ...r].map(x => x.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), 'text/csv');
+const modal = (t, h, wide) => { $('#mt').textContent = t; $('#mb').innerHTML = h; $('#mw').style.maxWidth = wide ? '52rem' : '38rem'; $('#md').style.display = 'flex'; };
+const cm = () => { $('#md').style.display = 'none'; clearInterval(AC.iv); try { speechSynthesis.cancel(); } catch (e) {} };
+
+/* ============ DOMAIN CONSTANTS & DENSE SEED DATA ============ */
+const EX = ['Rohan Deshmukh', 'Priya Kulkarni', 'Aditya Shetty', 'Neha Joshi', 'Siddharth Menon'];
+const SRC = ['Website', '99acres', 'MagicBricks', 'Housing.com', 'Meta Ads', 'Channel Partner', 'Walk-in', 'Referral'];
+const STG = ['New', 'Qualified', 'Visit Scheduled', 'Negotiation', 'Converted', 'Lost'];
+const BANKS = ['HDFC Bank', 'SBI Home Loans', 'ICICI Bank', 'Axis Bank', 'Kotak Mahindra', 'Bank of Baroda'];
+const PLAN = [
+  ['Booking Amount', 10],
+  ['On Registration of Agreement for Sale', 20],
+  ['Completion of Plinth & Foundation', 15],
+  ['Completion of Podium / Stilt', 10],
+  ['Completion of Structural RCC Slabs', 15],
+  ['Internal Walls & Gypsum Plaster', 5],
+  ['Flooring, Doors & Windows', 5],
+  ['Lifts, Water Pumps & Electrical', 10],
+  ['External Plumbing & Terrace Waterproofing', 5],
+  ['On Possession with BMC OC', 5]
+];
+const prj = () => D.projects.map(p => p.name);
+
+function seed() {
+  const rates = { Powai: 39500, 'Andheri W': 42000, Worli: 62000, Thane: 15500, 'Bandra W': 68000 };
+  let n = 0;
+  const U = (no, p, fl, wing, ty, ar, st, pk, facing) => ({
+    id: 'UN-' + (++n + 1000), no, project: p, floor: fl, wing, type: ty, area: ar,
+    rate: rates[p], status: st, parking: pk, facing
+  });
+
+  return {
+    cfg: { gst: 5, gstC: 12, mclr: 9.0, esc: 70, regCap: 30000, cp: 2.0 },
+    projects: [
+      { id: 'PR-1', name: 'Powai', loc: 'Lakeview Residences, Powai', ward: 'S-Ward', rate: 39500, rr: 21500, stM: 6, stF: 5, rera: 'P51800045101', slabPct: 70, possDate: '2027-06-30' },
+      { id: 'PR-2', name: 'Andheri W', loc: 'Skyline Towers, Andheri West', ward: 'K/W-Ward', rate: 42000, rr: 26200, stM: 6, stF: 5, rera: 'P51800045102', slabPct: 45, possDate: '2027-12-31' },
+      { id: 'PR-3', name: 'Worli', loc: 'Sea-Face Crest, Worli', ward: 'G/S-Ward', rate: 62000, rr: 42500, stM: 6, stF: 5, rera: 'P51900045103', slabPct: 95, possDate: '2026-12-31' },
+      { id: 'PR-4', name: 'Thane', loc: 'Ghodbunder Greens, Thane West', ward: 'TMC-Majiwada', rate: 15500, rr: 11200, stM: 7, stF: 6, rera: 'P51700045104', slabPct: 55, possDate: '2027-09-30' },
+      { id: 'PR-5', name: 'Bandra W', loc: 'Pali Crest Boutique, Bandra West', ward: 'H/W-Ward', rate: 68000, rr: 46000, stM: 6, stF: 5, rera: 'P51800045105', slabPct: 30, possDate: '2028-03-31' }
+    ],
+    units: [
+      // Powai
+      U('P-0801', 'Powai', 8, 'A', '2 BHK', 750, 'Available', 'Stilt Bay #12', 'Lake View'),
+      U('P-0802', 'Powai', 8, 'A', '2 BHK', 750, 'Booked', 'Stilt Bay #13', 'Lake View'),
+      U('P-1201', 'Powai', 12, 'A', '3 BHK', 1100, 'Available', 'Podium #31', 'East-West'),
+      U('P-1202', 'Powai', 12, 'A', '3 BHK', 1100, 'On Hold', 'Podium #32', 'Garden'),
+      U('P-1501', 'Powai', 15, 'B', '3 BHK', 1140, 'Booked', 'Podium #44', 'Lake View'),
+      // Andheri W
+      U('A-0501', 'Andheri W', 5, 'T1', '1 BHK', 520, 'Available', 'Stack #04', 'East'),
+      U('A-0502', 'Andheri W', 5, 'T1', '2 BHK', 780, 'Booked', 'Stack #05', 'West'),
+      U('A-0901', 'Andheri W', 9, 'T1', '2 BHK', 780, 'Available', 'Stack #09', 'North-East'),
+      U('A-1102', 'Andheri W', 11, 'T2', '3 BHK', 1050, 'Booked', 'Basement #14', 'City Skyline'),
+      U('A-G01', 'Andheri W', 0, 'Retail', 'Retail Shop', 400, 'Available', 'Visitor Bay', 'Main Road'),
+      // Worli
+      U('W-2501', 'Worli', 25, 'Sea', '3 BHK', 1450, 'Available', 'B2 #18', 'Arabian Sea'),
+      U('W-2601', 'Worli', 26, 'Sea', '3 BHK', 1450, 'Booked', 'B2 #19', 'Arabian Sea'),
+      U('W-3001', 'Worli', 30, 'Sea', '4 BHK', 2100, 'Handover', 'B1 #02 + B1 #03', 'Sea-Link Panoramic'),
+      U('W-3101', 'Worli', 31, 'Sea', '4 BHK', 2100, 'Booked', 'B1 #04 + B1 #05', 'Sea-Link Panoramic'),
+      // Thane
+      U('T-0701', 'Thane', 7, 'C', '1 BHK', 430, 'Available', 'Open #08', 'Yeoor Hills'),
+      U('T-0702', 'Thane', 7, 'C', '2 BHK', 640, 'Available', 'Open #09', 'Clubhouse'),
+      U('T-1101', 'Thane', 11, 'C', '2 BHK', 640, 'Booked', 'Podium #21', 'Yeoor Hills'),
+      U('T-1402', 'Thane', 14, 'D', '3 BHK', 890, 'On Hold', 'Podium #28', 'Corner'),
+      // Bandra W
+      U('B-0401', 'Bandra W', 4, 'Boutique', '3 BHK', 1320, 'Booked', 'Mechanized #03', 'Tree-lined'),
+      U('B-0701', 'Bandra W', 7, 'Boutique', '4 BHK', 1850, 'Available', 'Mechanized #07', 'Sea Breeze')
+    ],
+    leads: [
+      { id: 'LD-2001', name: 'Rajesh Mehta', mobile: '+91 98200 11234', project: 'Powai', budget: 31000000, pref: '2 BHK', src: '99acres', cpName: '', stage: 'Converted', exec: EX[0], dnd: 'Consent given', next: 'AFS registration slot at SRO Kurla', date: '2026-10-10' },
+      { id: 'LD-2002', name: 'Sneha Iyer', mobile: '+91 98210 55671', project: 'Andheri W', budget: 34000000, pref: '2 BHK', src: 'MagicBricks', cpName: '', stage: 'Converted', exec: EX[1], dnd: 'Consent given', next: 'Collect SBI disbursement docket', date: '2026-10-15' },
+      { id: 'LD-2003', name: 'Vikram Patil', mobile: '+91 99600 77123', project: 'Thane', budget: 11000000, pref: '2 BHK', src: 'Channel Partner', cpName: 'PropTiger Mumbai (A51800001234)', stage: 'Converted', exec: EX[2], dnd: 'Consent given', next: 'Follow up on Plinth demand overdue', date: '2026-10-05' },
+      { id: 'LD-2004', name: 'Ananya Kapoor', mobile: '+91 98190 33210', project: 'Worli', budget: 95000000, pref: '3 BHK', src: 'Meta Ads', cpName: '', stage: 'Converted', exec: EX[3], dnd: 'Consent given', next: 'Accounts approval & e-SBTR stamp duty', date: '2026-11-01' },
+      { id: 'LD-2005', name: 'Imran Sheikh', mobile: '+91 90040 88765', project: 'Powai', budget: 29500000, pref: '2 BHK', src: 'Website', cpName: '', stage: 'Negotiation', exec: EX[0], dnd: 'Consent given', next: 'Floor rise waiver approval for P-0801', date: '2026-11-24' },
+      { id: 'LD-2006', name: 'Deepa Nair', mobile: '+91 98330 41290', project: 'Andheri W', budget: 22500000, pref: '1 BHK', src: 'Housing.com', cpName: '', stage: 'Qualified', exec: EX[1], dnd: 'Consent given', next: 'Share revised cost sheet for A-0501', date: '2026-11-25' },
+      { id: 'LD-2007', name: 'Farhan Merchant', mobile: '+91 98201 77440', project: 'Bandra W', budget: 92000000, pref: '3 BHK', src: 'Channel Partner', cpName: 'Knight Frank India (A51900009988)', stage: 'Converted', exec: EX[4], dnd: 'Consent given', next: 'Plinth milestone demand due', date: '2026-10-28' },
+      { id: 'LD-2008', name: 'Dr. Kavita Gokhale', mobile: '+91 98690 22311', project: 'Powai', budget: 44000000, pref: '3 BHK', src: 'Referral', cpName: '', stage: 'Visit Scheduled', exec: EX[2], dnd: 'Consent given', next: 'Show flat visit P-1201 Sunday 11:30 AM', date: '2026-11-27' },
+      { id: 'LD-2009', name: 'Harshvardhan Singhal', mobile: '+91 98111 65432', project: 'Worli', budget: 135000000, pref: '4 BHK', src: 'Channel Partner', cpName: 'Sothebys Realty (A51900004411)', stage: 'Converted', exec: EX[3], dnd: 'Consent given', next: 'Final finishing demand & snag inspection', date: '2026-08-14' },
+      { id: 'LD-2010', name: 'Nilesh Sawant', mobile: '+91 97690 11009', project: 'Thane', budget: 14500000, pref: '3 BHK', src: 'Walk-in', cpName: '', stage: 'New', exec: 'Unassigned', dnd: 'Not verified', next: 'Assign executive & verify DND', date: '2026-11-29' }
+    ],
+    tasks: [
+      { id: 'TK-1001', lead: 'Imran Sheikh', title: 'Negotiation call – floor rise & parking waiver', date: '2026-11-30', type: 'Price Negotiation', done: 'No' },
+      { id: 'TK-1002', lead: 'Dr. Kavita Gokhale', title: 'Powai Lakeview show flat visit (P-1201)', date: '2026-12-03', type: 'Site Visit', done: 'No' },
+      { id: 'TK-1003', lead: 'Deepa Nair', title: 'WhatsApp revised cost sheet A-0501', date: '2026-11-29', type: 'WhatsApp', done: 'No' },
+      { id: 'TK-1004', lead: 'Vikram Patil', title: 'Overdue Plinth demand follow-up (DEM-405)', date: '2026-11-28', type: 'Phone Call', done: 'No' },
+      { id: 'TK-1005', lead: 'Sneha Iyer', title: 'Collect SBI NOC & Tripartite Agreement', date: '2026-12-02', type: 'Document Collection', done: 'No' }
+    ],
+    quotes: [
+      { id: 'QT-901', date: '2026-11-26', customer: 'Imran Sheikh', unit: 'P-0801', gender: 'Joint (M+F)', floorRise: 200, parking: 500000, discount: 250000, other: 350000, status: 'Pending Approval' },
+      { id: 'QT-902', date: '2026-11-27', customer: 'Deepa Nair', unit: 'A-0501', gender: 'Female', floorRise: 0, parking: 400000, discount: 100000, other: 275000, status: 'Approved' },
+      { id: 'QT-903', date: '2026-11-28', customer: 'Dr. Kavita Gokhale', unit: 'P-1201', gender: 'Female', floorRise: 400, parking: 700000, discount: 0, other: 450000, status: 'Draft' }
+    ],
+    bookings: [
+      { id: 'BK-700', date: '2026-06-10', customer: 'Karan Malhotra', coApplicant: 'Ritu Malhotra', unit: 'W-3001', av: 130200000, paid: 130200000, fund: 'Home loan', bank: 'HDFC Bank', loan: 80000000, afs: 'Registered at SRO', approved: 'Yes', draftFile: 'AFS_W3001_Reg.pdf' },
+      { id: 'BK-701', date: '2026-10-18', customer: 'Rajesh Mehta', coApplicant: 'Pooja Mehta', unit: 'P-0802', av: 29625000, paid: 2962500, fund: 'Self-funded', bank: '', loan: 0, afs: 'Under Legal Review', approved: 'Yes', draftFile: 'AFS_P0802_Draft.docx' },
+      { id: 'BK-702', date: '2026-10-22', customer: 'Sneha Iyer', coApplicant: '—', unit: 'A-0502', av: 32760000, paid: 3276000, fund: 'Home loan', bank: 'SBI Home Loans', loan: 24000000, afs: 'Stamp Duty Paid (e-SBTR)', approved: 'Yes', draftFile: 'eSBTR_A0502.pdf' },
+      { id: 'BK-703', date: '2026-10-12', customer: 'Vikram Patil', coApplicant: 'Meera Patil', unit: 'T-1101', av: 9920000, paid: 2976000, fund: 'Home loan', bank: 'ICICI Bank', loan: 7500000, afs: 'Registered at SRO', approved: 'Yes', draftFile: 'AFS_T1101_Reg.pdf' },
+      { id: 'BK-704', date: '2026-11-05', customer: 'Ananya Kapoor', coApplicant: '—', unit: 'W-2601', av: 89900000, paid: 13485000, fund: 'Self-funded', bank: '', loan: 0, afs: 'Draft Prepared', approved: 'No', draftFile: '' },
+      { id: 'BK-705', date: '2026-10-30', customer: 'Farhan Merchant', coApplicant: 'Zoya Merchant', unit: 'B-0401', av: 89760000, paid: 26928000, fund: 'Home loan', bank: 'Axis Bank', loan: 60000000, afs: 'Registered at SRO', approved: 'Yes', draftFile: 'AFS_B0401_Reg.pdf' },
+      { id: 'BK-706', date: '2026-08-20', customer: 'Harshvardhan Singhal', coApplicant: 'Nandini Singhal', unit: 'W-3101', av: 130200000, paid: 117180000, fund: 'Home loan', bank: 'Kotak Mahindra', loan: 90000000, afs: 'Registered at SRO', approved: 'Yes', draftFile: 'AFS_W3101_Reg.pdf' }
+    ],
+    customers: [
+      { id: 'CU-1001', name: 'Karan Malhotra', type: 'Resident', pan: 'ABCPM1234K', aadhaar4: '4821', mobile: '+91 98200 99001', email: 'karan.m@example.in', city: 'Mumbai', gender: 'Male', kyc: 'Verified' },
+      { id: 'CU-1002', name: 'Rajesh Mehta', type: 'Resident', pan: 'AAEPM5521Q', aadhaar4: '7733', mobile: '+91 98200 11234', email: 'rajesh.m@example.in', city: 'Mumbai', gender: 'Male', kyc: 'Verified' },
+      { id: 'CU-1003', name: 'Sneha Iyer', type: 'Resident', pan: 'BKLPI8812D', aadhaar4: '1209', mobile: '+91 98210 55671', email: 'sneha.i@example.in', city: 'Pune', gender: 'Female', kyc: 'Verified' },
+      { id: 'CU-1004', name: 'Vikram Patil', type: 'NRI', pan: 'CDRPP3341L', aadhaar4: '9054', mobile: '+91 99600 77123', email: 'vikram.p@example.in', city: 'Dubai (NRI)', gender: 'Male', kyc: 'Verified' },
+      { id: 'CU-1005', name: 'Ananya Kapoor', type: 'OCI', pan: 'FGHPK7765B', aadhaar4: '3318', mobile: '+91 98190 33210', email: 'ananya.k@example.in', city: 'London (OCI)', gender: 'Female', kyc: 'Pending Docs' },
+      { id: 'CU-1006', name: 'Farhan Merchant', type: 'Resident', pan: 'AAKPM9087R', aadhaar4: '6190', mobile: '+91 98201 77440', email: 'farhan.m@example.in', city: 'Mumbai', gender: 'Male', kyc: 'Verified' },
+      { id: 'CU-1007', name: 'Harshvardhan Singhal', type: 'Resident', pan: 'AABPS4412H', aadhaar4: '2204', mobile: '+91 98111 65432', email: 'h.singhal@example.in', city: 'Mumbai', gender: 'Male', kyc: 'Verified' }
+    ],
+    loans: [
+      { id: 'LN-301', bookingId: 'BK-700', customer: 'Karan Malhotra', unit: 'W-3001', bank: 'HDFC Bank', dsa: 'HDFC Direct Worli', sanctioned: 80000000, disbursed: 80000000, noc: 'Issued', tripartite: 'Executed', status: 'Fully Disbursed' },
+      { id: 'LN-302', bookingId: 'BK-702', customer: 'Sneha Iyer', unit: 'A-0502', bank: 'SBI Home Loans', dsa: 'SBI RACPC Andheri', sanctioned: 24000000, disbursed: 0, noc: 'Issued', tripartite: 'Signed', status: 'Sanctioned' },
+      { id: 'LN-303', bookingId: 'BK-703', customer: 'Vikram Patil', unit: 'T-1101', bank: 'ICICI Bank', dsa: 'ICICI NRI Desk', sanctioned: 7500000, disbursed: 1984000, noc: 'Issued', tripartite: 'Executed', status: 'Part Disbursed' },
+      { id: 'LN-304', bookingId: 'BK-705', customer: 'Farhan Merchant', unit: 'B-0401', bank: 'Axis Bank', dsa: 'Axis BKC Home Hub', sanctioned: 60000000, disbursed: 17952000, noc: 'Issued', tripartite: 'Executed', status: 'Part Disbursed' },
+      { id: 'LN-305', bookingId: 'BK-706', customer: 'Harshvardhan Singhal', unit: 'W-3101', bank: 'Kotak Mahindra', dsa: 'Kotak Private BKC', sanctioned: 90000000, disbursed: 81000000, noc: 'Issued', tripartite: 'Executed', status: 'Part Disbursed' }
+    ],
+    collections: [
+      { id: 'DEM-401', customer: 'Rajesh Mehta', unit: 'P-0802', milestone: 'Booking Amount', amount: 2962500, due: '2026-10-25', mode: 'NEFT/RTGS', txn: 'HDFCR52026101801', file: 'hdfc_adv_701.pdf', status: 'Verified' },
+      { id: 'DEM-402', customer: 'Sneha Iyer', unit: 'A-0502', milestone: 'Booking Amount', amount: 3276000, due: '2026-10-29', mode: 'UPI', txn: 'UPI-6120-4417', file: 'upi_scr.jpg', status: 'Pending Verification' },
+      { id: 'DEM-403', customer: 'Vikram Patil', unit: 'T-1101', milestone: 'On Registration of Agreement for Sale', amount: 1984000, due: '2026-11-12', mode: 'Home loan disbursement', txn: 'ICICI-HL-88231', file: 'icici_disb.pdf', status: 'Verified' },
+      { id: 'DEM-404', customer: 'Ananya Kapoor', unit: 'W-2601', milestone: 'Booking Amount', amount: 13485000, due: '2026-11-12', mode: 'NEFT/RTGS', txn: 'AXISR5202611050', file: 'axis_neft.pdf', status: 'Verified' },
+      { id: 'DEM-405', customer: 'Vikram Patil', unit: 'T-1101', milestone: 'Completion of Plinth & Foundation', amount: 1488000, due: '2026-11-15', mode: '', txn: '', file: '', status: 'Demand Raised' },
+      { id: 'DEM-406', customer: 'Sneha Iyer', unit: 'A-0502', milestone: 'On Registration of Agreement for Sale', amount: 6552000, due: '2026-12-15', mode: '', txn: '', file: '', status: 'Demand Raised' },
+      { id: 'DEM-407', customer: 'Farhan Merchant', unit: 'B-0401', milestone: 'On Registration of Agreement for Sale', amount: 17952000, due: '2026-11-18', mode: 'Home loan disbursement', txn: 'AXIS-HL-99210', file: 'axis_tranche1.pdf', status: 'Verified' },
+      { id: 'DEM-408', customer: 'Harshvardhan Singhal', unit: 'W-3101', milestone: 'External Plumbing & Terrace Waterproofing', amount: 6510000, due: '2026-11-10', mode: '', txn: '', file: '', status: 'Demand Raised' }
+    ],
+    handover: [
+      { id: 'HO-1001', unit: 'W-3001', customer: 'Karan Malhotra', dues: 'Cleared (TDS 26QB proof received)', oc: 'Received', elec: 'Meter Installed', fire: 'NOC Issued', status: 'Ready for Possession' },
+      { id: 'HO-1002', unit: 'W-3101', customer: 'Harshvardhan Singhal', dues: 'Pending', oc: 'Applied to BMC', elec: 'Applied', fire: 'NOC Issued', status: 'Not Ready' }
+    ],
+    service: [
+      { id: 'TCK-501', customer: 'Karan Malhotra', unit: 'W-3001', cat: 'Waterproofing / Seepage', desc: 'Damp patch on master bedroom external wall post-monsoon', staff: 'Santosh Pawar (QA/QC Civil)', date: '2026-10-25', status: 'In Progress' },
+      { id: 'TCK-502', customer: 'Karan Malhotra', unit: 'W-3001', cat: 'Electrical', desc: 'Video door phone intercom audio static in lobby', staff: 'Mahesh Jadhav (MEP)', date: '2026-11-22', status: 'Open' }
+    ]
+  };
+}
+
+const load = () => { try { return JSON.parse(localStorage.getItem(K)); } catch (e) { return null; } };
+D = load() || seed();
+
+/* ============ MODULE SCHEMAS ============ */
+const SC = {
+  projects: {
+    t: 'Projects & RERA Rate Master',
+    d: 'MahaRERA registration, base rate (₹/sq ft carpet), Ready Reckoner value, construction slab % & stamp duty rates per Mumbai ward.',
+    pre: 'PR',
+    cols: [
+      ['Project & Ward', r => `<b>${esc(r.name)}</b> <span class="badge bg-slate-800 text-slate-300 border-slate-700">${esc(r.ward || 'MUM')}</span><br><span class="s">${esc(r.loc)}</span>`],
+      ['MahaRERA No.', r => `<span class="mono text-[11px] text-orange-300">${esc(r.rera)}</span><br><span class="s">Poss: ${esc(r.possDate || '—')}</span>`],
+      ['Base / RR Rate', r => `Base: <b>${inr(r.rate)}</b>/sf<br><span class="s">RR: ${inr(r.rr)}/sf</span>`],
+      ['Stamp Duty (M/F)', r => `${r.stM}% / ${r.stF}%`],
+      ['RCC Progress', r => `<div class="w-24"><div class="flex justify-between text-[10px] mb-0.5"><span>Slab</span><b>${r.slabPct || 0}%</b></div><div class="bg-slate-800 h-1.5 rounded-full overflow-hidden"><div class="bg-orange-500 h-full" style="width:${r.slabPct || 0}%"></div></div></div>`]
+    ],
+    f: [
+      ['name', 'Short Project Name*', 't'], ['loc', 'Full Project & Location*', 't'],
+      ['ward', 'BMC / Municipal Ward', 't'], ['rera', 'MahaRERA Reg. No.*', 't'],
+      ['rate', 'Base Rate ₹/sq ft (Carpet)*', 'n'], ['rr', 'Ready Reckoner ₹/sq ft*', 'n'],
+      ['stM', 'Stamp Duty % (Male/Joint)', 'n'], ['stF', 'Stamp Duty % (Female)', 'n'],
+      ['slabPct', 'Construction Slab Completion %', 'n'], ['possDate', 'RERA Possession Date', 'd']
+    ]
+  },
+  leads: {
+    t: 'Pre-Sales & Leads Pipeline',
+    d: 'Capture, qualify & route enquiries. Outbound calls permitted only to consented / non-NCPR numbers (TRAI TCCCPR & DPDP Act).',
+    pre: 'LD',
+    def: () => ({ stage: 'New', date: today(), exec: EX[0], dnd: 'Consent given', project: G === 'all' ? 'Powai' : G }),
+    cols: [
+      ['Lead ID', r => `<b class="mono">${r.id}</b><br><span class="s">${r.date}</span>`],
+      ['Prospect', r => `<b>${esc(r.name)}</b><br><span class="s">${esc(r.mobile)}</span>`],
+      ['Project / Config', r => `${esc(r.project)} · <b>${esc(r.pref)}</b><br><span class="s">Budget: ${cr(r.budget)}</span>`],
+      ['Source / CP', r => `${esc(r.src)}${r.cpName ? `<br><span class="s text-amber-300">${esc(r.cpName)}</span>` : ''}`],
+      ['Stage', r => bd(r.stage)],
+      ['Owner & Next Step', r => `${esc(r.exec)}<br><span class="s">${esc(r.next)}</span>`],
+      ['TRAI / DND', r => bd(r.dnd)]
+    ],
+    f: [
+      ['name', 'Customer Name*', 't'], ['mobile', 'Mobile (+91)*', 't'],
+      ['project', 'Project', 's', prj], ['pref', 'Configuration', 's', ['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Retail Shop']],
+      ['budget', 'Budget (₹)*', 'n'], ['src', 'Lead Source', 's', SRC],
+      ['cpName', 'Channel Partner Name & MahaRERA ID', 't'], ['stage', 'Pipeline Stage', 's', STG],
+      ['exec', 'Sales Executive', 's', [...EX, 'Unassigned']], ['dnd', 'Consent / DND Status', 's', ['Consent given', 'On NCPR/DND – no calls', 'Not verified']],
+      ['next', 'Next Action', 't'], ['date', 'Enquiry Date', 'd']
+    ],
+    act: r => ib('robot', `ai('${r.id}')`, 'text-orange-400', 'AI Telecaller') +
+      `<a title="WhatsApp" class="px-2 py-1 hover:bg-slate-800 rounded-md text-emerald-400 inline-block" target="_blank" href="https://wa.me/${r.mobile.replace(/\D/g, '')}"><i class="fa-brands fa-whatsapp"></i></a>` +
+      ib('file-invoice-dollar', `openForm('quotes','',{customer:'${esc(r.name)}'})`, 'text-teal-400', 'Create Cost Sheet'),
+    flt: a => a.filter(l => (!F.stage || l.stage === F.stage) && (!F.src || l.src === F.src) && (!F.exec || l.exec === F.exec) && (!F.bud || l.budget >= F.bud * 1e5)),
+    filters: 1
+  },
+  tasks: {
+    t: 'Follow-ups & Site Visits',
+    d: 'Scheduled calls, site gallery visits, negotiation meetings and WhatsApp follow-ups.',
+    pre: 'TK',
+    def: () => ({ date: today(), done: 'No', type: 'Phone Call' }),
+    cols: [
+      ['Task', r => `<b>${esc(r.title)}</b>`],
+      ['Lead / Customer', r => esc(r.lead)],
+      ['Activity Type', r => esc(r.type)],
+      ['Due Date', r => r.date < today() && r.done === 'No' ? `<span class="text-rose-400 font-semibold">${r.date} (Overdue)</span>` : r.date],
+      ['Status', r => bd(r.done === 'Yes' ? 'Done' : 'Open')]
+    ],
+    f: [
+      ['lead', 'Lead / Customer', 's', () => D.leads.map(l => l.name)],
+      ['title', 'Task Description*', 't'],
+      ['type', 'Activity Type', 's', ['Phone Call', 'Site Visit', 'WhatsApp', 'Price Negotiation', 'Document Collection']],
+      ['date', 'Due Date', 'd'], ['done', 'Completed?', 's', ['No', 'Yes']]
+    ],
+    act: r => r.done === 'No' ? ib('check', `tg('tasks','${r.id}','done','Yes')`, 'text-emerald-400', 'Mark Done') : ''
+  },
+  units: {
+    t: 'Unit',
+    pre: 'UN',
+    def: () => ({ status: 'Available', floor: 5, wing: 'A', project: G === 'all' ? 'Powai' : G }),
+    f: [
+      ['no', 'Unit No.*', 't'], ['project', 'Project', 's', prj],
+      ['wing', 'Wing / Tower', 't'], ['floor', 'Floor', 'n'],
+      ['type', 'Configuration', 's', ['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Retail Shop']],
+      ['area', 'RERA Carpet Area (sq ft)*', 'n'], ['rate', 'Rate ₹/sq ft*', 'n'],
+      ['status', 'Inventory Status', 's', ['Available', 'On Hold', 'Booked', 'Handover']],
+      ['parking', 'Allotted Parking', 't'], ['facing', 'View / Facing', 't']
+    ]
+  },
+  quotes: {
+    t: 'Cost Sheets & Quotations',
+    d: 'All-inclusive Mumbai cost sheet: Agreement Value + GST + Maharashtra Stamp Duty (higher of AV or Ready Reckoner) + Registration.',
+    pre: 'QT',
+    def: () => ({ date: today(), gender: 'Male', status: 'Draft', floorRise: 0, parking: 0, discount: 0, other: 300000 }),
+    cols: [
+      ['Quote ID', r => `<b class="mono">${r.id}</b><br><span class="s">${r.date}</span>`],
+      ['Prospect', r => `<b>${esc(r.customer)}</b><br><span class="s">${esc(r.gender)}</span>`],
+      ['Unit', r => `<b>${r.unit}</b>`],
+      ['Agreement Value', r => `<b>${inr(calcQ(r).av)}</b>${r.discount > 0 ? `<br><span class="s text-emerald-400">Disc: -${inr(r.discount)}</span>` : ''}`],
+      ['Taxes & Duty', r => `GST: ${inr(calcQ(r).gst)}<br><span class="s">SD+Reg: ${inr(calcQ(r).stamp + calcQ(r).reg)}</span>`],
+      ['All-In Payable', r => `<b class="text-orange-300">${inr(calcQ(r).total)}</b>`],
+      ['Status', r => bd(r.status)]
+    ],
+    f: [
+      ['customer', 'Customer Name*', 't'],
+      ['unit', 'Unit', 's', () => D.units.filter(u => u.status !== 'Handover').map(u => u.no)],
+      ['gender', 'Buyer(s) for Stamp Duty', 's', ['Male', 'Female', 'Joint (M+F)', 'Joint (F+F)']],
+      ['floorRise', 'Floor Rise ₹/sq ft', 'n'], ['parking', 'Parking Charges ₹', 'n'],
+      ['discount', 'Approved Discount ₹', 'n'], ['other', 'Club, Legal & Maint. Deposit ₹', 'n'],
+      ['status', 'Approval Status', 's', ['Draft', 'Pending Approval', 'Approved', 'Converted', 'Rejected']],
+      ['date', 'Quote Date', 'd']
+    ],
+    act: r => ib('table-list', `cs('${r.id}')`, 'text-teal-400', 'View Cost Sheet') +
+      (r.status !== 'Converted' ? ib('file-signature', `toBook('${r.id}')`, 'text-orange-400', 'Convert to Booking') : '')
+  },
+  bookings: {
+    t: 'Bookings & Agreement for Sale (AFS)',
+    d: 'MahaRERA Sec 13 Compliance: Maximum 10% advance permitted prior to registration of Agreement for Sale at SRO (IGR Maharashtra).',
+    pre: 'BK',
+    def: () => ({ date: today(), fund: 'Self-funded', afs: 'Draft Prepared', approved: 'No', loan: 0, paid: 0 }),
+    cols: [
+      ['Booking', r => `<b class="mono">${r.id}</b><br><span class="s">${r.date}</span>`],
+      ['Allottee(s)', r => `<b>${esc(r.customer)}</b><br><span class="s">Co: ${esc(r.coApplicant || '—')}</span>`],
+      ['Unit', r => `<b>${r.unit}</b>`],
+      ['Agreement Value', r => `<b>${inr(r.av)}</b>`],
+      ['Paid & Sec 13 Check', r => {
+        const p = r.av ? (r.paid / r.av * 100) : 0;
+        const breach = p > 10.01 && r.afs !== 'Registered at SRO';
+        return `${inr(r.paid)}<br>${breach ? bd('Sec 13 Breach (' + p.toFixed(1) + '%)') : `<span class="s">${p.toFixed(1)}% received</span>`}`;
+      }],
+      ['Funding / Bank', r => `${r.fund}${r.bank ? `<br><span class="s text-sky-300">${esc(r.bank)} (${cr(r.loan)})</span>` : ''}`],
+      ['AFS & SRO Status', r => bd(r.afs) + (r.draftFile ? `<br><span class="s text-slate-400"><i class="fa-solid fa-paperclip"></i> ${esc(r.draftFile)}</span>` : '')],
+      ['Accounts', r => bd(r.approved === 'Yes' ? 'Approved' : 'Not Approved')]
+    ],
+    f: [
+      ['customer', 'Primary Allottee*', 't'], ['coApplicant', 'Co-Applicant', 't'],
+      ['unit', 'Unit', 's', () => D.units.map(u => u.no)], ['av', 'Agreement Value ₹*', 'n'],
+      ['paid', 'Amount Paid ₹', 'n'], ['fund', 'Funding Mode', 's', ['Self-funded', 'Home loan']],
+      ['bank', 'Bank / HFC', 's', ['', ...BANKS]], ['loan', 'Loan Sanctioned ₹', 'n'],
+      ['afs', 'AFS Registration Status', 's', ['Draft Prepared', 'Under Legal Review', 'Stamp Duty Paid (e-SBTR)', 'Registered at SRO']],
+      ['approved', 'Accounts Verification', 's', ['Yes', 'No']],
+      ['draftFile', 'Attach AFS / e-SBTR (.pdf/.docx)', 'f'], ['date', 'Booking Date', 'd']
+    ],
+    post: (o, n) => { if (n) { const u = unit(o.unit); if (u && u.status !== 'Handover') u.status = 'Booked'; } },
+    act: r => ib('money-bill-wave', `nd('${r.id}')`, 'text-emerald-400', 'Raise Next Milestone Demand') +
+      ib('file-word', `afs('${r.id}')`, 'text-blue-400', 'Download MahaRERA AFS Draft')
+  },
+  loans: {
+    t: 'Home Loan & Bank Disbursement Desk',
+    d: 'Track buyer home loan sanctions, Builder NOCs, Tripartite Agreements and bank tranche disbursements across Mumbai HFCs.',
+    pre: 'LN',
+    def: () => ({ noc: 'Pending', tripartite: 'Pending', status: 'Sanctioned', disbursed: 0 }),
+    cols: [
+      ['Loan Ref', r => `<b class="mono">${r.id}</b><br><span class="s">Booking: ${r.bookingId || '—'}</span>`],
+      ['Allottee & Unit', r => `<b>${esc(r.customer)}</b><br><span class="s">Unit ${r.unit}</span>`],
+      ['Bank & DSA Branch', r => `<b>${esc(r.bank)}</b><br><span class="s">${esc(r.dsa || 'Direct')}</span>`],
+      ['Sanctioned vs Disbursed', r => `Sanc: <b>${cr(r.sanctioned)}</b><br><span class="s text-emerald-400">Disb: ${cr(r.disbursed)} (${r.sanctioned ? Math.round(r.disbursed / r.sanctioned * 100) : 0}%)</span>`],
+      ['Builder NOC / TPA', r => `NOC: ${bd(r.noc)}<br><span class="mt-1 inline-block">TPA: ${bd(r.tripartite)}</span>`],
+      ['Status', r => bd(r.status)]
+    ],
+    f: [
+      ['bookingId', 'Booking ID', 's', () => D.bookings.map(b => b.id)],
+      ['customer', 'Allottee Name', 's', () => D.customers.map(c => c.name)],
+      ['unit', 'Unit', 's', () => D.units.map(u => u.no)],
+      ['bank', 'Bank / HFC*', 's', BANKS], ['dsa', 'Bank Branch / DSA Officer', 't'],
+      ['sanctioned', 'Sanctioned Amount ₹*', 'n'], ['disbursed', 'Disbursed Till Date ₹', 'n'],
+      ['noc', 'Builder NOC Status', 's', ['Pending', 'Issued']],
+      ['tripartite', 'Tripartite Agreement', 's', ['Pending', 'Signed', 'Executed']],
+      ['status', 'Loan Status', 's', ['Applied', 'Sanctioned', 'Part Disbursed', 'Fully Disbursed']]
+    ],
+    act: r => ib('file-contract', `bankNoc('${r.id}')`, 'text-sky-400', 'Print Builder NOC Letter')
+  },
+  customers: {
+    t: 'Customer',
+    pre: 'CU',
+    def: () => ({ type: 'Resident', gender: 'Male', kyc: 'Verified' }),
+    f: [
+      ['name', 'Full Name*', 't'], ['type', 'Residency Status', 's', ['Resident', 'NRI', 'OCI']],
+      ['pan', 'PAN Number*', 't'], ['aadhaar4', 'Aadhaar (Last 4 Digits Only)', 't'],
+      ['mobile', 'Mobile (+91)', 't'], ['email', 'Email', 't'],
+      ['city', 'City / Country', 't'], ['gender', 'Gender (Stamp Duty)', 's', ['Male', 'Female']],
+      ['kyc', 'KYC Status', 's', ['Verified', 'Pending Docs']]
+    ]
+  },
+  collections: {
+    t: 'Collections, Demands & RERA Escrow (₹)',
+    d: 'Construction-linked demand billing with GST, UTR bank reconciliation, 70% RERA escrow split & SBI MCLR + 2% delay interest.',
+    pre: 'DEM',
+    def: () => ({ due: addD(today(), 15), status: 'Demand Raised', amount: 0 }),
+    cols: [
+      ['Demand ID', r => `<b class="mono">${r.id}</b><br><span class="s">Due: ${r.due}</span>`],
+      ['Allottee & Unit', r => `<b>${esc(r.customer)}</b><br><span class="s">${r.unit}</span>`],
+      ['Construction Milestone', r => esc(r.milestone)],
+      ['Base + GST (Gross)', r => `<b>${inr(r.amount)}</b><br><span class="s text-orange-300">Gross: ${inr(gross(r))}</span>`],
+      ['Payment / UTR', r => `${esc(r.mode || '—')}<br><span class="s mono">${esc(r.txn)}</span>`],
+      ['Proof', r => r.file ? `<span class="text-sky-400 text-[11px]"><i class="fa-solid fa-paperclip"></i> ${esc(r.file)}</span>` : '—'],
+      ['Status & Interest', r => isOd(r) ? bd('Overdue') + `<br><span class="s text-rose-400">Int: ${inr(late(r))}</span>` : bd(r.status)]
+    ],
+    f: [
+      ['customer', 'Customer', 's', () => D.customers.map(c => c.name)],
+      ['unit', 'Unit', 's', () => D.units.map(u => u.no)],
+      ['milestone', 'Milestone', 's', () => PLAN.map(p => p[0])],
+      ['amount', 'Demand Amount ₹ (Excl. GST)*', 'n'], ['due', 'Due Date', 'd'],
+      ['mode', 'Payment Mode', 's', ['', 'NEFT/RTGS', 'UPI', 'Cheque / DD', 'Home loan disbursement', 'Card']],
+      ['txn', 'UTR / Cheque / Ref No.', 't'], ['file', 'Bank Advice / Receipt (.pdf/.jpg)', 'f'],
+      ['status', 'Verification Status', 's', ['Demand Raised', 'Pending Verification', 'Verified']]
+    ],
+    post: (o) => {
+      // Auto-sync booking paid total when demand is Verified
+      const b = D.bookings.find(x => x.unit === o.unit && x.customer === o.customer);
+      if (b) {
+        b.paid = sum(D.collections.filter(c => c.unit === b.unit && c.status === 'Verified'), c => c.amount);
+      }
+    },
+    act: r => (r.status !== 'Verified' ? ib('circle-check', `verifyCol('${r.id}')`, 'text-emerald-400', 'Verify & Credit Ledger') : '') +
+      ib('print', `slip('${r.id}')`, 'text-sky-400', 'Print Demand / Receipt')
+  },
+  handover: {
+    t: 'BMC OC, Statutory NOCs & Possession',
+    d: 'Mandatory pre-possession gates: Full Dues + TDS 26QB clearance, BMC Occupation Certificate (OC), Electricity/Water meters & Mumbai Fire Brigade NOC.',
+    pre: 'HO',
+    def: () => ({ dues: 'Pending', oc: 'Pending', elec: 'Pending', fire: 'Pending', status: 'Not Ready' }),
+    cols: [
+      ['Unit', r => `<b>${r.unit}</b>`],
+      ['Allottee', r => esc(r.customer)],
+      ['Dues & TDS 26QB', r => bd(r.dues)],
+      ['BMC OC Status', r => bd(r.oc)],
+      ['Utilities (BEST/Adani)', r => bd(r.elec)],
+      ['Fire NOC (MFB)', r => bd(r.fire)],
+      ['Possession Gate', r => bd(r.status)]
+    ],
+    f: [
+      ['unit', 'Unit', 's', () => D.units.map(u => u.no)],
+      ['customer', 'Allottee', 's', () => D.customers.map(c => c.name)],
+      ['dues', 'Account & TDS 26QB Clearance', 's', ['Pending', 'Cleared (TDS 26QB proof received)']],
+      ['oc', 'BMC Occupation Certificate', 's', ['Pending', 'Applied to BMC', 'Received']],
+      ['elec', 'Electricity & MCGM Water', 's', ['Pending', 'Applied', 'Meter Installed']],
+      ['fire', 'Mumbai Fire Brigade NOC', 's', ['Pending', 'Applied (MFB)', 'NOC Issued']],
+      ['status', 'Possession Status', 's', ['Not Ready', 'Ready for Possession', 'Possession Given']]
+    ],
+    post: o => {
+      const ok = o.dues.startsWith('Cleared') && o.oc === 'Received' && o.elec === 'Meter Installed' && o.fire === 'NOC Issued';
+      if (o.status !== 'Not Ready' && !ok) {
+        o.status = 'Not Ready';
+        toast('Statutory checklist incomplete – Possession gate locked to Not Ready', 1);
+      }
+      if (o.status === 'Possession Given') {
+        const u = unit(o.unit);
+        if (u) u.status = 'Handover';
+      }
+    },
+    act: r => r.status !== 'Not Ready' ? ib('print', `pl('${r.id}')`, 'text-sky-400', 'Print Possession Letter') : ''
+  },
+  service: {
+    t: 'Post-Possession Snags & Defect Liability (RERA Sec 14(3))',
+    d: '5-year statutory Defect Liability Period (DLP) from possession. Promoter must rectify structural/workmanship defects within 30 days without charge.',
+    pre: 'TCK',
+    def: () => ({ date: today(), status: 'Open' }),
+    cols: [
+      ['Ticket ID', r => `<b class="mono">${r.id}</b><br><span class="s">Raised: ${r.date}</span>`],
+      ['Allottee & Unit', r => `<b>${esc(r.customer)}</b><br><span class="s">${r.unit}</span>`],
+      ['Defect Category', r => esc(r.cat)],
+      ['Issue Description', r => esc(r.desc)],
+      ['Site Engineer', r => esc(r.staff)],
+      ['30-Day RERA SLA', r => {
+        const d = addD(r.date, 30);
+        return r.status === 'Resolved' ? '<span class="text-emerald-400">Closed within SLA</span>' : d < today() ? `<span class="text-rose-400 font-semibold">${d} (SLA Breached)</span>` : `${d} (${diff(d, today())}d left)`;
+      }],
+      ['Status', r => bd(r.status)]
+    ],
+    f: [
+      ['customer', 'Allottee', 's', () => D.customers.map(c => c.name)],
+      ['unit', 'Unit', 's', () => D.units.map(u => u.no)],
+      ['cat', 'Defect Category', 's', ['Waterproofing / Seepage', 'Plumbing', 'Electrical', 'Lift / Common area', 'Civil / Cracks', 'Fire Safety', 'Other']],
+      ['desc', 'Detailed Description*', 't'],
+      ['staff', 'Assigned QA/QC Engineer', 't'],
+      ['date', 'Ticket Date', 'd'],
+      ['status', 'Resolution Status', 's', ['Open', 'In Progress', 'Resolved']]
+    ],
+    act: r => r.status !== 'Resolved' ? ib('check', `tg('service','${r.id}','status','Resolved')`, 'text-emerald-400', 'Mark Resolved') : ''
+  }
+};
+
+/* ============ NAVIGATION & ROUTING ============ */
+const NAV = [
+  ['dashboard', 'Executive Dashboard', 'chart-pie', 'amber'],
+  ['leads', 'Pre-Sales & Leads', 'user-group', 'blue'],
+  ['followups', 'Follow-ups & Site Visits', 'calendar-check', 'emerald'],
+  ['inventory', 'Unit Inventory Grid', 'building', 'indigo'],
+  ['quotes', 'Cost Sheets & Quotes', 'file-invoice-dollar', 'teal'],
+  ['bookings', 'Bookings & AFS (Sec 13)', 'file-signature', 'orange'],
+  ['loans', 'Home Loans & Bank NOC', 'landmark', 'cyan'],
+  ['customers', 'Customers 360° (PAN/KYC)', 'address-book', 'purple'],
+  ['collections', 'Collections & Escrow (₹)', 'money-bill-transfer', 'emerald'],
+  ['handover', 'BMC OC & Possession', 'key', 'orange'],
+  ['service', 'Snags & DLP (5-Yr RERA)', 'headset', 'rose'],
+  ['projects', 'Projects & RERA Rates', 'sliders', 'sky'],
+  ['reports', 'MIS & Statutory Reports', 'chart-line', 'teal']
+];
+
+const V = {
+  dashboard: () => dash(),
+  followups: () => fol(),
+  inventory: () => inv(),
+  customers: () => cust(),
+  reports: () => rep()
+};
+
+function go(t) {
+  T = t;
+  $('#gp').innerHTML = '<option value="all">All Mumbai Projects (Consolidated)</option>' +
+    D.projects.map(p => `<option value="${esc(p.name)}" ${G === p.name ? 'selected' : ''}>${esc(p.loc)} (${p.name})</option>`).join('');
+
+  $('#nav').innerHTML = NAV.map(n => {
+    const active = T === n[0];
+    return `<button onclick="go('${n[0]}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition ${active ? 'bg-slate-800 text-white shadow-xs border border-slate-700/80' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200'}">
+      <i class="fa-solid fa-${n[2]} w-4 text-center text-${n[3]}-400"></i>
+      <span class="hidden md:inline truncate">${n[1]}</span>
+    </button>`;
+  }).join('');
+
+  (V[t] || (() => mod(t)))();
+  $('#main').scrollTop = 0;
+}
+
+/* ============ GENERIC CRUD VIEW ============ */
+function mod(m) {
+  const s = SC[m];
+  let rows = vis(D[m]);
+  if (s.flt) rows = s.flt(rows);
+
+  const fl = s.filters ? `<div class="c grid grid-cols-2 md:grid-cols-5 gap-3 mb-4 items-end">
+    ${[['stage', 'Pipeline Stage', STG], ['src', 'Lead Source', SRC], ['exec', 'Executive', [...EX, 'Unassigned']]].map(([k, l, o]) =>
+      `<div><label class="s">${l}</label><select class="in" onchange="F.${k}=this.value;mod('${m}')"><option value="">All</option>${o.map(x => `<option ${F[k] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`
+    ).join('')}
+    <div><label class="s">Min Budget (₹ Lakh)</label><input class="in" type="number" value="${F.bud || ''}" placeholder="e.g. 250" onchange="F.bud=this.value;mod('${m}')"></div>
+    ${bt('<i class="fa-solid fa-rotate-left"></i> Clear Filters', `F={};mod('${m}')`, 'bg-slate-800 justify-center')}
+  </div>` : '';
+
+  $('#main').innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">${s.t}</h1>
+        <p class="text-xs text-slate-400 max-w-3xl mt-0.5">${s.d || ''}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${m === 'leads' ? bt('<i class="fa-solid fa-robot"></i> AI Telecaller', `ai()`, 'bg-orange-500/15 text-orange-300 border-orange-500/40') : ''}
+        ${bt('<i class="fa-solid fa-file-csv"></i> Export CSV', `exp('${m}')`)}
+        ${bt('<i class="fa-solid fa-plus"></i> Add Record', `openForm('${m}')`, 'bg-orange-500 text-slate-950 border-orange-400')}
+      </div>
+    </div>
+    ${fl}
+    ${tbl(
+      [...s.cols.map(c => c[0]), 'Actions'],
+      rows.map(r => `<tr class="hover:bg-slate-900/70 transition">${s.cols.map(c => `<td class="p-3 align-top">${c[1](r)}</td>`).join('')}<td class="p-3 whitespace-nowrap align-top">${s.act ? s.act(r) : ''}${ib('pen', `openForm('${m}','${r.id}')`, 'text-slate-300', 'Edit')}${ib('trash', `del('${m}','${r.id}')`, 'text-rose-400', 'Delete')}</td></tr>`).join('') ||
+      '<tr><td colspan="12" class="p-10 text-center text-slate-500">No records found for the current project filter. Click <b>+ Add Record</b> to create one.</td></tr>'
+    )}`;
+}
+
+function fld(k, l, t, o, v = '') {
+  const req = l.endsWith('*') ? 'required' : '';
+  const lb = `<label class="s block mb-1 font-medium text-slate-300">${esc(l)}</label>`;
+  let i;
+  if (t === 's') {
+    const op = typeof o === 'function' ? o() : o;
+    i = `<select name="${k}" class="in">${op.map(x => `<option value="${esc(x)}" ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  } else if (t === 'f') {
+    i = `<input type="file" name="${k}" class="in text-xs">${v ? `<span class="s text-sky-400 block mt-1">Attached: ${esc(v)}</span>` : ''}`;
+  } else {
+    i = `<input name="${k}" class="in" ${req} type="${t === 'n' ? 'number' : t === 'd' ? 'date' : 'text'}" ${t === 'n' ? 'step="any"' : ''} value="${esc(v)}">`;
+  }
+  return `<div>${lb}${i}</div>`;
+}
+
+function openForm(m, id, pre) {
+  const s = SC[m];
+  const r = id ? D[m].find(x => x.id === id) : { ...(s.def ? s.def() : {}), ...(pre || {}) };
+  if (m === 'units' && !id && !r.rate) r.rate = D.projects.find(p => p.name === r.project)?.rate || 0;
+  modal((id ? 'Edit ' : 'Add ') + s.t.replace(/ &.*/, ''),
+    `<form onsubmit="sv(event,'${m}','${id || ''}')" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      ${s.f.map(([k, l, t, o]) => fld(k, l, t, o, r[k])).join('')}
+      <div class="sm:col-span-2 pt-2 flex justify-end gap-2 border-t border-slate-800">
+        ${bt('Cancel', 'cm()')}
+        <button type="submit" class="b bg-orange-500 text-slate-950 border-orange-400 px-5 py-2"><i class="fa-solid fa-check"></i> Save Record</button>
+      </div>
+    </form>`, 1);
+}
+
+function sv(e, m, id) {
+  e.preventDefault();
+  const s = SC[m], fd = new FormData(e.target), r = {};
+  let o = id ? D[m].find(x => x.id === id) : null;
+  s.f.forEach(([k, l, t]) => {
+    let v = fd.get(k);
+    if (t === 'n') v = +v || 0;
+    if (t === 'f') v = v && v.name ? v.name : (o ? o[k] : '');
+    r[k] = v;
+  });
+  if (o) Object.assign(o, r);
+  else { o = { id: nid(s.pre, m), ...r }; D[m].push(o); }
+  if (s.post) s.post(o, !id);
+  save(); cm(); go(T); toast('Saved ' + o.id);
+}
+
+function del(m, id) {
+  if (!confirm('Delete record ' + id + '?')) return;
+  D[m] = D[m].filter(x => x.id !== id);
+  save(); go(T); toast('Deleted ' + id);
+}
+
+function tg(m, id, k, v) {
+  D[m].find(x => x.id === id)[k] = v;
+  save(); go(T); toast('Updated ' + id);
+}
+
+function verifyCol(id) {
+  const c = D.collections.find(x => x.id === id);
+  if (!c) return;
+  c.status = 'Verified';
+  if (!c.mode) c.mode = 'NEFT/RTGS';
+  if (!c.txn) c.txn = 'UTR' + Date.now().toString().slice(-8);
+  const b = D.bookings.find(x => x.unit === c.unit && x.customer === c.customer);
+  if (b) b.paid = sum(D.collections.filter(x => x.unit === b.unit && x.status === 'Verified'), x => x.amount);
+  save(); go(T); toast('Receipt verified & booking ledger updated');
+}
+
+function exp(m) {
+  const s = SC[m], rows = vis(D[m]), ks = s.f.map(f => f[0]);
+  csv(m + '_mumbai_erp.csv', ['id', ...ks], rows.map(r => [r.id, ...ks.map(k => r[k])]));
+}
+
+/* ============ GLOBAL SEARCH ============ */
+function globalSearch(q) {
+  q = (q || '').trim().toLowerCase();
+  if (!q) return toast('Enter a unit no., customer name, PAN, or ID', 1);
+  const uMatch = D.units.filter(u => (u.no + u.project + u.type).toLowerCase().includes(q));
+  const cMatch = D.customers.filter(c => (c.name + c.pan + c.mobile).toLowerCase().includes(q));
+  const bMatch = D.bookings.filter(b => (b.id + b.customer + b.unit).toLowerCase().includes(q));
+  modal(`Global Search Results: "${esc(q)}"`, `
+    <div class="space-y-4 text-xs">
+      <div><h4 class="font-bold text-orange-400 mb-1">Units (${uMatch.length})</h4>
+        ${uMatch.map(u => `<div class="p-2 bg-slate-800 rounded-lg mb-1 flex justify-between items-center"><span><b>${u.no}</b> (${u.project} · ${u.type} · ${u.area} sf)</span>${bt('Inspect', `cm();ud('${u.id}')`)}</div>`).join('') || '<p class="s">No units matched</p>'}
+      </div>
+      <div><h4 class="font-bold text-purple-400 mb-1">Customers (${cMatch.length})</h4>
+        ${cMatch.map(c => `<div class="p-2 bg-slate-800 rounded-lg mb-1 flex justify-between items-center"><span><b>${esc(c.name)}</b> · PAN ${esc(c.pan)}</span>${bt('360° View', `cm();go('customers');cd('${c.id}')`)}</div>`).join('') || '<p class="s">No customers matched</p>'}
+      </div>
+      <div><h4 class="font-bold text-emerald-400 mb-1">Bookings (${bMatch.length})</h4>
+        ${bMatch.map(b => `<div class="p-2 bg-slate-800 rounded-lg mb-1 flex justify-between items-center"><span><b>${b.id}</b> · ${esc(b.customer)} · Unit ${b.unit} (${cr(b.av)})</span>${bt('Open', `cm();go('bookings')`)}</div>`).join('') || '<p class="s">No bookings matched</p>'}
+      </div>
+    </div>
+  `);
+}
+
+/* ============ EXECUTIVE DASHBOARD ============ */
+function dash() {
+  const L = vis(D.leads), B = vis(D.bookings), C = vis(D.collections), U = vis(D.units), LN = vis(D.loans);
+  const ver = C.filter(c => c.status === 'Verified');
+  const od = C.filter(isOd);
+  const vb = sum(ver, c => c.amount);
+  const totalAV = sum(B, b => b.av);
+  const unsoldVal = sum(U.filter(u => u.status === 'Available' || u.status === 'On Hold'), u => u.area * u.rate);
+
+  const av = U.filter(u => u.status === 'Available').length;
+  const hd = U.filter(u => u.status === 'On Hold').length;
+  const bk = U.filter(u => ['Booked', 'Handover'].includes(u.status)).length;
+
+  const st = a => L.filter(l => a.includes(l.stage)).length;
+  const fun = [
+    ['Total Enquiries', L.length, 'blue'],
+    ['Qualified Leads', st(['Qualified', 'Visit Scheduled', 'Negotiation', 'Converted']), 'indigo'],
+    ['Site Gallery Visits', st(['Visit Scheduled', 'Negotiation', 'Converted']), 'amber'],
+    ['Price Negotiation', st(['Negotiation', 'Converted']), 'purple'],
+    ['Bookings Confirmed', B.length, 'orange']
+  ];
+
+  const s13 = B.filter(b => b.av && (b.paid / b.av) > 0.1001 && b.afs !== 'Registered at SRO').length;
+  const tds = B.filter(b => b.av >= 5e6).length;
+  const ocp = vis(D.handover).filter(h => h.status === 'Not Ready').length;
+  const slaBreach = vis(D.service).filter(s => s.status !== 'Resolved' && addD(s.date, 30) < today()).length;
+
+  const kp = (l, v, s, c = 'text-white', ic = 'chart-simple') => `
+    <div class="c relative overflow-hidden">
+      <div class="flex justify-between items-start">
+        <div class="text-slate-400 text-[11px] font-medium">${l}</div>
+        <i class="fa-solid fa-${ic} text-slate-700 text-sm"></i>
+      </div>
+      <div class="text-xl md:text-2xl font-extrabold mt-1.5 ${c}">${v}</div>
+      <p class="text-[10px] text-slate-400 mt-1">${s}</p>
+    </div>`;
+
+  const nt = (btnTxt, t, s, c, onclickJs) => `
+    <div class="flex items-center justify-between p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60 gap-2">
+      <div><p class="font-semibold text-xs text-slate-100">${t}</p><p class="s">${s}</p></div>
+      <button class="b ${c} shrink-0" onclick="${onclickJs}">${btnTxt}</button>
+    </div>`;
+
+  // Project-wise revenue breakdown for bar chart
+  const activeProjs = G === 'all' ? D.projects : D.projects.filter(p => p.name === G);
+  const pLabels = activeProjs.map(p => p.name);
+  const pBooked = activeProjs.map(p => +(sum(D.bookings.filter(b => pj(b) === p.name), b => b.av) / 1e7).toFixed(2));
+  const pUnsold = activeProjs.map(p => +(sum(D.units.filter(u => u.project === p.name && (u.status === 'Available' || u.status === 'On Hold')), u => u.area * u.rate) / 1e7).toFixed(2));
+
+  $('#main').innerHTML = `<div class="space-y-6">
+    <!-- HERO BANNER -->
+    <div class="flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 p-5 rounded-2xl border border-slate-800">
+      <div>
+        <h1 class="text-xl md:text-2xl font-extrabold text-white">Mumbai Real Estate & Construction CRM <span class="bg-orange-500/15 text-orange-300 text-xs px-2.5 py-0.5 rounded-full border border-orange-500/30 ml-1">₹ INR Live</span></h1>
+        <p class="text-xs text-slate-400 mt-1">Consolidated multi-department command center: Pre-Sales, RERA Carpet Inventory, Home Loans, 70% Escrow & BMC Possession.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${bt('<i class="fa-solid fa-file-export"></i> Export MIS CSV', "rep('dl')")}
+        ${bt('<i class="fa-solid fa-robot"></i> AI Telecaller (HI / MR / EN)', "ai()", 'bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 border-0')}
+      </div>
+    </div>
+
+    <!-- 6 EXECUTIVE KPIS -->
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      ${kp('Active Enquiries', L.length, `${L.filter(l => l.exec === 'Unassigned').length} unassigned · ${st(['Visit Scheduled'])} visits`, 'text-sky-300', 'users')}
+      ${kp('Booked Sales Value', cr(totalAV), `${B.length} units sold · Unsold: ${cr(unsoldVal)}`, 'text-orange-400', 'building-circle-check')}
+      ${kp('Verified Collections', cr(sum(ver, gross)), `Ex-GST: ${cr(vb)}`, 'text-emerald-400', 'indian-rupee-sign')}
+      ${kp('70% RERA Escrow', cr(vb * D.cfg.esc / 100), `30% Free: ${cr(vb * (100 - D.cfg.esc) / 100)}`, 'text-cyan-400', 'vault')}
+      ${kp('Home Loan Pipeline', cr(sum(LN, x => x.sanctioned)), `Disbursed: ${cr(sum(LN, x => x.disbursed))}`, 'text-indigo-400', 'landmark')}
+      ${kp('Overdue Demands', cr(sum(od, gross)), `${od.length} overdue · Int: ${cr(sum(od, late))}`, 'text-rose-400', 'clock')}
+    </div>
+
+    <!-- CHARTS & FUNNEL -->
+    <div class="grid lg:grid-cols-3 gap-5">
+      <div class="c">
+        <h2 class="font-bold text-sm mb-3">Inventory Absorption</h2>
+        <div class="h-48"><canvas id="ch1"></canvas></div>
+        <div class="grid grid-cols-3 text-center text-xs border-t border-slate-800 pt-3 mt-2">
+          <div><span class="text-emerald-400">●</span> Available<p class="font-bold text-sm">${av}</p></div>
+          <div><span class="text-amber-400">●</span> On Hold<p class="font-bold text-sm">${hd}</p></div>
+          <div><span class="text-indigo-400">●</span> Booked/Sold<p class="font-bold text-sm">${bk}</p></div>
+        </div>
+      </div>
+
+      <div class="c">
+        <h2 class="font-bold text-sm mb-3">Project Revenue Mix (₹ Cr)</h2>
+        <div class="h-56"><canvas id="ch2"></canvas></div>
+      </div>
+
+      <div class="c">
+        <h2 class="font-bold text-sm mb-3">Conversion Funnel</h2>
+        <div class="space-y-3">
+          ${fun.map(f => `<div>
+            <div class="flex justify-between text-xs mb-1"><span>${f[0]}</span><b>${f[1]}</b></div>
+            <div class="bg-slate-800 h-2.5 rounded-full overflow-hidden">
+              <div class="bg-${f[2]}-500 h-full transition-all" style="width:${Math.max(5, f[1] / Math.max(1, fun[0][1]) * 100)}%"></div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUTORY & DEPARTMENTAL ACTION NOTICES -->
+    <div class="c">
+      <h2 class="font-bold text-sm mb-3"><i class="fa-solid fa-scale-balanced text-orange-400 mr-1.5"></i>MahaRERA, BMC & Tax Compliance Alerts</h2>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${nt('Review', 'MahaRERA Sec 13 (10% Advance Cap)', s13 ? s13 + ' booking(s) >10% without registered AFS' : 'All bookings compliant with 10% cap', s13 ? 'bg-rose-600/30 text-rose-200 border-rose-500/40' : 'bg-emerald-600/20 text-emerald-200 border-emerald-500/30', "go('bookings')")}
+        ${nt('Escrow', 'RERA Designated Account (70%)', cr(vb * D.cfg.esc / 100) + ' locked for construction & land cost', 'bg-slate-800', "go('collections')")}
+        ${nt('Checklist', 'BMC OC & Fire NOC Gates', ocp + ' unit(s) awaiting OC / Fire NOC / Meters', 'bg-slate-800', "go('handover')")}
+        ${nt('Verify', 'TDS 1% u/s 194-IA (Form 26QB)', tds + ' booking(s) ≥ ₹50 L require Form 16B proof', 'bg-slate-800', "go('bookings')")}
+        ${nt('Snags', 'RERA Sec 14(3) 30-Day DLP SLA', slaBreach ? slaBreach + ' defect ticket(s) breached 30-day SLA' : 'All open snags within 30-day statutory SLA', slaBreach ? 'bg-rose-600/30 text-rose-200 border-rose-500/40' : 'bg-slate-800', "go('service')")}
+        ${nt('Rates', 'Statutory Delay Interest', `SBI MCLR ${D.cfg.mclr}% + 2% = ${(D.cfg.mclr + 2).toFixed(1)}% p.a.`, 'bg-slate-800', "cfgForm()")}
+      </div>
+    </div>
+  </div>`;
+
+  if (CHT1) CHT1.destroy();
+  CHT1 = new Chart($('#ch1'), {
+    type: 'doughnut',
+    data: { labels: ['Available', 'On Hold', 'Booked / Handover'], datasets: [{ data: [av, hd, bk], backgroundColor: ['#10b981', '#f59e0b', '#6366f1'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false } } }
+  });
+
+  if (CHT2) CHT2.destroy();
+  CHT2 = new Chart($('#ch2'), {
+    type: 'bar',
+    data: {
+      labels: pLabels,
+      datasets: [
+        { label: 'Booked (₹ Cr)', data: pBooked, backgroundColor: '#f97316', borderRadius: 4 },
+        { label: 'Unsold (₹ Cr)', data: pUnsold, backgroundColor: '#334155', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+        y: { stacked: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } }
+      },
+      plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 10 } } } }
+    }
+  });
+}
+
+/* ============ FOLLOW-UPS & INTERACTION LOGGER ============ */
+function fol() {
+  const T_ = vis(D.tasks).filter(t => t.done === 'No').sort((a, b) => a.date < b.date ? -1 : 1);
+  $('#main').innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div><h1 class="text-xl font-bold">Daily Follow-ups & Site Gallery Tasks</h1><p class="text-xs text-slate-400">Log client call outcomes, schedule site visits and close pending action items.</p></div>
+      <div class="flex gap-2">${bt('All Tasks Table', "mod('tasks')")}${bt('<i class="fa-solid fa-plus"></i> Schedule Task', "openForm('tasks')", 'bg-orange-500 text-slate-950 border-orange-400')}</div>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 c space-y-2.5">
+        <h2 class="font-bold text-sm mb-2"><i class="fa-solid fa-calendar-day text-emerald-400 mr-1.5"></i>Open Tasks (${T_.length})</h2>
+        ${T_.map(t => `<div class="flex items-center justify-between p-3 bg-slate-800/60 rounded-xl border border-slate-700/60">
+          <div>
+            <p class="font-semibold text-xs text-white">${esc(t.title)}</p>
+            <p class="s mt-0.5">${esc(t.lead)} · <span class="text-slate-300">${esc(t.type)}</span> · ${t.date < today() ? '<span class="text-rose-400 font-semibold">Overdue ' + t.date + '</span>' : t.date}</p>
+          </div>
+          <div class="flex items-center gap-1">${ib('check', `tg('tasks','${t.id}','done','Yes')`, 'text-emerald-400', 'Complete')}${ib('pen', `openForm('tasks','${t.id}')`, 'text-slate-300', 'Edit')}${ib('trash', `del('tasks','${t.id}')`, 'text-rose-400', 'Delete')}</div>
+        </div>`).join('') || '<p class="text-slate-500 text-xs py-6 text-center">All tasks completed.</p>'}
+      </div>
+      <div class="c">
+        <h2 class="font-bold text-sm mb-3"><i class="fa-solid fa-pen-to-square text-orange-400 mr-1.5"></i>Quick Interaction Logger</h2>
+        <form class="space-y-3" onsubmit="logI(event)">
+          <div><label class="s block mb-1">Lead / Prospect</label><select name="l" class="in">${D.leads.map(l => `<option value="${esc(l.name)}">${esc(l.name)} (${esc(l.project)})</option>`).join('')}</select></div>
+          <div><label class="s block mb-1">Channel</label><select name="t" class="in"><option>Phone Call</option><option>Site Visit</option><option>WhatsApp</option><option>Price Negotiation</option></select></div>
+          <div><label class="s block mb-1">Notes & Client Feedback</label><textarea name="r" rows="3" class="in" placeholder="e.g., Visited show flat, requested 2% floor-rise waiver..." required></textarea></div>
+          <div><label class="s block mb-1">Next Follow-Up Date</label><input type="date" name="d" class="in" value="${addD(today(), 2)}"></div>
+          <button type="submit" class="b w-full justify-center bg-orange-500 text-slate-950 border-orange-400 py-2">Log Activity & Schedule Next</button>
+        </form>
+      </div>
+    </div>`;
+}
+
+function logI(e) {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const l = D.leads.find(x => x.name === f.get('l'));
+  if (l) {
+    l.next = f.get('t') + ': ' + f.get('r');
+    if (l.stage === 'New') l.stage = 'Qualified';
+  }
+  D.tasks.push({ id: nid('TK', 'tasks'), lead: f.get('l'), title: 'Follow-up: ' + f.get('r').slice(0, 48), date: f.get('d'), type: f.get('t'), done: 'No' });
+  save(); go('followups'); toast('Interaction logged & follow-up task scheduled');
+}
+
+/* ============ UNIT INVENTORY GRID ============ */
+function inv() {
+  const U = vis(D.units);
+  const ps = [...new Set(U.map(u => u.project))];
+  const col = { Available: 'emerald', ['On Hold']: 'amber', Booked: 'indigo', Handover: 'slate' };
+
+  $('#main').innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div><h1 class="text-xl font-bold">RERA Carpet Unit Inventory Grid</h1><p class="text-xs text-slate-400">Click any flat/unit to inspect RERA carpet area, place 24h hold, generate cost sheet, or edit.</p></div>
+      <div class="flex gap-2">${bt('<i class="fa-solid fa-file-csv"></i> Export CSV', "exp('units')")}${bt('<i class="fa-solid fa-plus"></i> Add Unit', "openForm('units')", 'bg-orange-500 text-slate-950 border-orange-400')}</div>
+    </div>
+    <div class="flex flex-wrap gap-4 text-xs mb-4 bg-slate-900 p-3 rounded-xl border border-slate-800">
+      ${Object.entries(col).map(([k, c]) => `<span class="flex items-center gap-1.5 font-medium"><span class="inline-block w-3 h-3 rounded bg-${c}-500"></span>${k} (${U.filter(u => u.status === k).length})</span>`).join('')}
+    </div>
+    ${ps.map(p => {
+      const pr = projObj(p);
+      const fl = [...new Set(U.filter(u => u.project === p).map(u => u.floor))].sort((a, b) => b - a);
+      return `<div class="c mb-4">
+        <div class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-2.5 mb-3">
+          <div><h2 class="font-bold text-sm text-white">${esc(pr ? pr.loc : p)}</h2><span class="s">MahaRERA: <span class="mono text-orange-300">${pr ? pr.rera : ''}</span> · Base Rate: ${pr ? inr(pr.rate) : ''}/sq ft</span></div>
+          <span class="badge bg-slate-800 text-slate-300 border-slate-700">Slab Progress: ${pr ? pr.slabPct : 0}%</span>
+        </div>
+        ${fl.map(f => `<div class="flex items-start sm:items-center gap-3 mb-2.5">
+          <div class="w-16 text-xs font-semibold text-slate-400 shrink-0">${f ? 'Floor ' + f : 'Ground'}</div>
+          <div class="flex flex-wrap gap-2">
+            ${U.filter(u => u.project === p && u.floor === f).map(u => `
+              <button onclick="ud('${u.id}')" class="text-left px-3 py-2 rounded-xl border bg-${col[u.status]}-500/10 border-${col[u.status]}-500/40 hover:border-${col[u.status]}-400 hover:scale-[1.02] transition min-w-[130px]">
+                <div class="flex justify-between items-center"><b class="text-xs text-white">${u.no}</b><span class="text-[9px] text-slate-400">${esc(u.wing || '')}</span></div>
+                <div class="s mt-0.5">${u.type} · ${u.area} sf</div>
+                <div class="text-[11px] font-bold text-slate-200 mt-0.5">${cr(u.area * u.rate)}</div>
+              </button>`).join('')}
+          </div>
+        </div>`).join('')}
+      </div>`;
+    }).join('') || '<p class="text-slate-500">No units available for this filter.</p>'}`;
+}
+
+function ud(id) {
+  const u = D.units.find(x => x.id === id);
+  modal('Unit ' + u.no + ' – ' + u.project, `
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+      ${[
+        ['Project', u.project], ['Wing / Floor', (u.wing || '—') + ' / ' + (u.floor || 'Ground')],
+        ['Configuration', u.type], ['RERA Carpet Area', u.area + ' sq ft'],
+        ['Base Rate', inr(u.rate) + ' / sq ft'], ['Base Agreement Val', inr(u.area * u.rate)],
+        ['Parking Bay', u.parking], ['Facing / View', u.facing || 'Standard'], ['Status', u.status]
+      ].map(x => `<div class="bg-slate-800/80 border border-slate-700/60 rounded-lg p-2.5"><span class="s">${x[0]}</span><br><b class="text-slate-100">${esc(x[1])}</b></div>`).join('')}
+    </div>
+    <div class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-800">
+      ${u.status === 'Available' ? bt('<i class="fa-solid fa-pause"></i> Hold (24 hrs)', `uh('${id}','On Hold')`, 'bg-amber-500/20 text-amber-300 border-amber-500/40') : ''}
+      ${u.status === 'On Hold' ? bt('<i class="fa-solid fa-play"></i> Release Hold', `uh('${id}','Available')`, 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40') : ''}
+      ${(u.status === 'Available' || u.status === 'On Hold') ? bt('<i class="fa-solid fa-file-invoice-dollar"></i> Generate Cost Sheet', `cm();openForm('quotes','',{unit:'${u.no}'})`, 'bg-teal-500/20 text-teal-300 border-teal-500/40') : ''}
+      ${bt('<i class="fa-solid fa-pen"></i> Edit Unit', `cm();openForm('units','${id}')`)}
+      ${bt('<i class="fa-solid fa-trash"></i> Delete', `cm();del('units','${id}')`, 'text-rose-400')}
+    </div>`);
+}
+
+function uh(id, s) {
+  D.units.find(x => x.id === id).status = s;
+  save(); cm(); go(T); toast('Unit marked ' + s);
+}
+
+/* ============ COST SHEET, BOOKING & STATUTORY DOCS ============ */
+function calcQ(q) {
+  const u = unit(q.unit), p = projObj(u?.project) || {};
+  const base = u ? u.area * ((+u.rate) + (+q.floorRise || 0)) : 0;
+  const av = Math.max(0, base + (+q.parking || 0) - (+q.discount || 0));
+  const gst = av * (u?.type === 'Retail Shop' ? D.cfg.gstC : D.cfg.gst) / 100;
+  const fem = q.gender === 'Female' || q.gender === 'Joint (F+F)';
+  const sr = fem ? (p.stF || 5) : (p.stM || 6);
+  const sb = Math.max(av, (p.rr || 0) * (u?.area || 0));
+  const stamp = sb * sr / 100;
+  const reg = Math.min(sb * 0.01, D.cfg.regCap);
+  return { base, av, gst, stamp, reg, sb, sr, total: av + gst + stamp + reg + (+q.other || 0) };
+}
+
+function cs(id) {
+  const q = D.quotes.find(x => x.id === id), c = calcQ(q), u = unit(q.unit) || {};
+  const rows = [
+    [`Base Consideration (${u.area} sq ft RERA carpet × ${inr(+u.rate + (+q.floorRise || 0))})`, c.base],
+    ['Covered / Stack Parking Charges', q.parking],
+    ['Less: Approved Promotional Discount', -q.discount],
+    ['<b>Net Agreement Value (AV)</b>', c.av],
+    [`GST @ ${u.type === 'Retail Shop' ? D.cfg.gstC : D.cfg.gst}% (Without ITC)`, c.gst],
+    [`Maharashtra Stamp Duty @ ${c.sr}% on ${inr(c.sb)} (Higher of AV / RR)`, c.stamp],
+    [`IGR Registration Fee (1% capped at ${inr(D.cfg.regCap)})`, c.reg],
+    ['Clubhouse, Legal, Share Money & 12-Mo Maintenance Deposit', q.other]
+  ];
+  modal('Mumbai All-Inclusive Cost Sheet – ' + q.id, `
+    <div class="bg-slate-800/70 p-3 rounded-xl mb-3 flex justify-between text-xs">
+      <div><span class="s">Allottee:</span> <b>${esc(q.customer)}</b> (${esc(q.gender)})</div>
+      <div><span class="s">Unit:</span> <b>${q.unit}</b> (${esc(u.project || '')} · ${u.type || ''})</div>
+    </div>
+    <table class="w-full text-xs">
+      ${rows.map(r => `<tr class="border-b border-slate-800"><td class="py-2">${r[0]}</td><td class="text-right mono">${inr(r[1])}</td></tr>`).join('')}
+      <tr class="bg-slate-800/40"><td class="py-2.5 px-2 font-bold text-sm">Total All-Inclusive Payable</td><td class="text-right px-2 font-extrabold text-orange-400 text-base mono">${inr(c.total)}</td></tr>
+    </table>
+    <p class="s mt-3">Note: Where Agreement Value ≥ ₹50 Lakh, buyer must deduct 1% TDS u/s 194-IA and deposit via Form 26QB. Max booking advance capped at 10% (${inr(c.av * 0.1)}) prior to AFS registration (RERA Sec 13).</p>
+    <div class="flex gap-2 mt-4 np">
+      ${bt('<i class="fa-solid fa-print"></i> Print / Save PDF', 'print()', 'bg-slate-700')}
+      ${q.status !== 'Converted' ? bt('<i class="fa-solid fa-file-signature"></i> Convert to Booking', `cm();toBook('${q.id}')`, 'bg-orange-500 text-slate-950 border-orange-400') : ''}
+    </div>`, 1);
+}
+
+function toBook(id) {
+  const q = D.quotes.find(x => x.id === id), c = calcQ(q), u = unit(q.unit);
+  if (!u) return toast('Unit not found', 1);
+  if (u.status === 'Booked' || u.status === 'Handover') return toast('Unit is already booked/sold', 1);
+  q.status = 'Converted';
+  u.status = 'Booked';
+  const bid = nid('BK', 'bookings');
+  D.bookings.push({
+    id: bid, date: today(), customer: q.customer, coApplicant: '—', unit: q.unit,
+    av: Math.round(c.av), paid: 0, fund: 'Self-funded', bank: '', loan: 0,
+    afs: 'Draft Prepared', approved: 'No', draftFile: ''
+  });
+  D.collections.push({
+    id: nid('DEM', 'collections'), customer: q.customer, unit: q.unit,
+    milestone: 'Booking Amount', amount: Math.round(c.av * 0.1), due: addD(today(), 7),
+    mode: '', txn: '', file: '', status: 'Demand Raised'
+  });
+  const l = D.leads.find(x => x.name === q.customer);
+  if (l) l.stage = 'Converted';
+  save(); go('bookings'); toast('Booking ' + bid + ' confirmed & 10% booking demand generated');
+}
+
+function nd(id) {
+  const b = D.bookings.find(x => x.id === id);
+  const ex = D.collections.filter(c => c.unit === b.unit);
+  const nx = PLAN.findIndex(p => !ex.some(c => c.milestone === p[0]));
+  if (nx < 0) return toast('All 10 construction milestones have already been demanded', 1);
+  const cum = PLAN.slice(0, nx + 1).reduce((t, p) => t + p[1], 0);
+  if (cum > 10 && b.afs !== 'Registered at SRO') {
+    return toast('MahaRERA Sec 13 Block: Register Agreement for Sale at SRO before demanding >10% (' + cum + '%)', 1);
+  }
+  D.collections.push({
+    id: nid('DEM', 'collections'), customer: b.customer, unit: b.unit,
+    milestone: PLAN[nx][0], amount: Math.round(b.av * PLAN[nx][1] / 100),
+    due: addD(today(), 15), mode: '', txn: '', file: '', status: 'Demand Raised'
+  });
+  save(); go('collections'); toast(`Demand raised: ${PLAN[nx][0]} (${PLAN[nx][1]}%)`);
+}
+
+function afs(id) {
+  const b = D.bookings.find(x => x.id === id), u = unit(b.unit) || {}, p = projObj(u.project) || {};
+  const rows = PLAN.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}%</td><td>${inr(b.av * x[1] / 100)}</td></tr>`).join('');
+  dl('MahaRERA_AFS_' + b.id + '.doc', `<html><body style="font-family:Arial,sans-serif;line-height:1.5">
+    <h2 align="center">MODEL AGREEMENT FOR SALE (DRAFT)</h2>
+    <p align="center">Pursuant to Section 13 of the Real Estate (Regulation and Development) Act, 2016 & MahaRERA Rules</p>
+    <p><b>Project:</b> ${esc(p.loc || '')} | <b>MahaRERA Reg. No.:</b> ${esc(p.rera || '')}</p>
+    <p><b>Allottee(s):</b> ${esc(b.customer)}${b.coApplicant && b.coApplicant !== '—' ? ' & ' + esc(b.coApplicant) : ''}</p>
+    <p><b>Unit Details:</b> Apartment ${esc(b.unit)}, Floor ${u.floor || ''}, RERA Carpet Area <b>${u.area || ''} sq ft</b>, Parking: ${esc(u.parking || '')}</p>
+    <p><b>Total Agreement Value:</b> ${inr(b.av)} (Exclusive of GST, Stamp Duty, Registration & Society Deposits)</p>
+    <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%"><tr><th>#</th><th>Construction-Linked Milestone</th><th>%</th><th>Amount (₹)</th></tr>${rows}</table>
+    <p><b>Statutory Clauses:</b><br>
+    1. Interest for default by Promoter or Allottee: SBI Highest MCLR + 2% p.a. (Rule 18, MahaRERA Rules).<br>
+    2. Defect Liability Period: 5 years from handover; rectification within 30 days (Section 14(3)).<br>
+    3. TDS Compliance: Allottee shall deduct 1% TDS u/s 194-IA where consideration ≥ ₹50 Lakh and furnish Form 16B.<br>
+    4. Escrow Account: 70% of amounts realized shall be deposited into the designated RERA project account.</p>
+  </body></html>`, 'application/msword');
+  toast('MahaRERA Agreement for Sale (.doc) downloaded');
+}
+
+function bankNoc(id) {
+  const l = D.loans.find(x => x.id === id), b = D.bookings.find(x => x.id === l.bookingId) || {}, u = unit(l.unit) || {}, p = projObj(u.project) || {};
+  modal('Builder Permission / Mortgage NOC – ' + l.id, `
+    <div class="text-xs space-y-2 leading-relaxed">
+      <p class="font-bold text-sm">NO OBJECTION CERTIFICATE (MORTGAGE PERMISSION)</p>
+      <p>To: The Branch Manager, <b>${esc(l.bank)}</b> (${esc(l.dsa || 'Mumbai')})</p>
+      <p>Sub: Permission to mortgage Unit <b>${esc(l.unit)}</b> in <b>${esc(p.loc || '')}</b> (MahaRERA: ${esc(p.rera || '')})</p>
+      <p>This is to confirm that we have agreed to sell Apartment <b>${esc(l.unit)}</b> (RERA Carpet Area ${u.area || ''} sq ft) to <b>${esc(l.customer)}</b> for a total Agreement Value of <b>${inr(b.av || 0)}</b>. We have no objection to your bank granting a home loan of <b>${inr(l.sanctioned)}</b> and noting a lien on the said unit, subject to direct disbursement into our RERA Designated Escrow Account.</p>
+    </div>
+    <button class="b bg-slate-700 mt-4 np" onclick="print()"><i class="fa-solid fa-print"></i> Print / Save PDF</button>`);
+}
+
+function slip(id) {
+  const c = D.collections.find(x => x.id === id), g = gross(c), v = c.status === 'Verified';
+  modal((v ? 'Official Payment Receipt – ' : 'Demand Advice – ') + c.id, `
+    <div class="text-xs space-y-1.5">
+      <p class="font-bold text-base">Mumbai BuildCRM – ${v ? 'Payment Receipt' : 'Construction Milestone Demand Letter'}</p>
+      <p>Allottee: <b>${esc(c.customer)}</b> · Unit: <b>${c.unit}</b></p>
+      <p>Milestone: <b>${esc(c.milestone)}</b></p>
+      <p>Base Demand: ${inr(c.amount)} + GST (${Math.round(gr(c.unit) * 100)}%): ${inr(g - c.amount)} = <b class="text-orange-400 text-sm">${inr(g)}</b></p>
+      ${v ? `<p>Mode: ${esc(c.mode)} · UTR/Ref: <span class="mono">${esc(c.txn)}</span></p>
+      <p class="text-sky-300">RERA Escrow Allocation (70%): ${inr(c.amount * D.cfg.esc / 100)} credited to Designated Account.</p>` :
+      `<p>Payment Due Date: <b>${c.due}</b></p>${isOd(c) ? `<p class="text-rose-400 font-semibold">Overdue Notice: Interest @ ${(D.cfg.mclr + 2).toFixed(1)}% p.a. accrued = ${inr(late(c))}</p>` : ''}`}
+      <p class="s pt-2 border-t border-slate-800">Note: Please deduct 1% TDS u/s 194-IA (if applicable) and email Form 16B challan to accounts.</p>
+    </div>
+    <button class="b bg-slate-700 mt-4 np" onclick="print()"><i class="fa-solid fa-print"></i> Print / Save PDF</button>`);
+}
+
+function pl(id) {
+  const h = D.handover.find(x => x.id === id);
+  modal('Possession Handover Letter – ' + h.unit, `
+    <div class="text-xs space-y-2 leading-relaxed">
+      <p class="font-bold text-base">OFFER & HANDOVER OF POSSESSION – UNIT ${esc(h.unit)}</p>
+      <p>Dear <b>${esc(h.customer)}</b>,</p>
+      <p>We are pleased to hand over vacant and peaceful possession of Unit <b>${esc(h.unit)}</b>. Statutory clearances verified: BMC Occupation Certificate (<b>${esc(h.oc)}</b>), Mumbai Fire Brigade NOC (<b>${esc(h.fire)}</b>), Utilities (<b>${esc(h.elec)}</b>), and Final Accounts/TDS 26QB (<b>${esc(h.dues)}</b>).</p>
+      <p>Your 5-year statutory Defect Liability Period under Section 14(3) of RERA commences today.</p>
+    </div>
+    <button class="b bg-slate-700 mt-4 np" onclick="print()"><i class="fa-solid fa-print"></i> Print / Save PDF</button>`);
+}
+
+/* ============ CUSTOMER 360 DIRECTORY ============ */
+function cust() {
+  const L = D.customers.filter(c => (c.name + c.pan + c.city).toLowerCase().includes(CQ.toLowerCase()));
+  $('#main').innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div><h1 class="text-xl font-bold">Customer 360° Directory (PAN / KYC / Ledger)</h1><p class="text-xs text-slate-400">DPDP & UIDAI compliant: only masked last-4 Aadhaar digits stored. Full PAN verified for Form 26QB TDS reconciliation.</p></div>
+      <div class="flex gap-2">${bt('<i class="fa-solid fa-file-csv"></i> Export CSV', "exp('customers')")}${bt('<i class="fa-solid fa-plus"></i> Add Customer', "openForm('customers')", 'bg-orange-500 text-slate-950 border-orange-400')}</div>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6">
+      <div class="c">
+        <input id="cq" class="in mb-3" placeholder="Filter by Name, PAN, or City..." value="${esc(CQ)}" oninput="CQ=this.value;cust();const q=document.getElementById('cq');q.focus();q.setSelectionRange(CQ.length,CQ.length)">
+        <div class="space-y-2 max-h-[62vh] overflow-y-auto">
+          ${L.map(c => `<button onclick="cd('${c.id}')" class="w-full text-left p-3 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition">
+            <div class="flex justify-between items-center"><b class="text-xs text-white">${esc(c.name)}</b>${bd(c.type)}</div>
+            <div class="s mt-1 mono">PAN: ${esc(c.pan)} · ${esc(c.city)}</div>
+          </button>`).join('')}
+        </div>
+      </div>
+      <div class="lg:col-span-2 c" id="cdp">
+        <div class="text-slate-500 text-center py-20">
+          <i class="fa-solid fa-address-card text-4xl block mb-2 text-slate-700"></i>
+          Select an allottee on the left to inspect complete 360° financial, loan, and KYC records
+        </div>
+      </div>
+    </div>`;
+}
+
+function cd(id) {
+  const c = D.customers.find(x => x.id === id);
+  const B = D.bookings.filter(b => b.customer === c.name || b.coApplicant === c.name);
+  const Co = D.collections.filter(x => x.customer === c.name);
+  const Ln = D.loans.filter(x => x.customer === c.name);
+  const rec = sum(Co.filter(x => x.status === 'Verified'), gross);
+  const out = sum(Co.filter(x => x.status === 'Demand Raised'), gross);
+
+  $('#cdp').innerHTML = `
+    <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+      <div>
+        <div class="flex items-center gap-2"><h2 class="text-lg font-bold text-white">${esc(c.name)}</h2>${bd(c.type)} ${bd(c.kyc || 'Verified')}</div>
+        <p class="s mt-1 mono">PAN: ${esc(c.pan)} · Aadhaar: XXXX-XXXX-${esc(c.aadhaar4)} · ${esc(c.mobile)} · ${esc(c.email)}</p>
+      </div>
+      <div>${ib('pen', `openForm('customers','${c.id}')`, 'text-slate-300', 'Edit')}${ib('trash', `del('customers','${c.id}')`, 'text-rose-400', 'Delete')}</div>
+    </div>
+    <div class="grid grid-cols-3 gap-3 my-4 text-center">
+      <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3"><span class="s">Booked Agreement Val</span><p class="font-bold text-sm mt-0.5">${cr(sum(B, b => b.av))}</p></div>
+      <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3"><span class="s">Verified Receipts (Gross)</span><p class="font-bold text-sm text-emerald-400 mt-0.5">${cr(rec)}</p></div>
+      <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl p-3"><span class="s">Pending Demands (Gross)</span><p class="font-bold text-sm text-rose-400 mt-0.5">${cr(out)}</p></div>
+    </div>
+    <h3 class="font-bold text-xs text-slate-300 uppercase tracking-wider mb-1.5">Booked Apartments</h3>
+    ${B.map(b => `<div class="p-2.5 bg-slate-800/60 rounded-lg mb-1.5 text-xs flex justify-between items-center"><span><b>${b.id}</b> · Unit <b>${b.unit}</b> (${pj(b) || ''}) · ${inr(b.av)}</span>${bd(b.afs)}</div>`).join('') || '<p class="s mb-2">No bookings</p>'}
+    <h3 class="font-bold text-xs text-slate-300 uppercase tracking-wider mt-3 mb-1.5">Home Loan Sanctions</h3>
+    ${Ln.map(l => `<div class="p-2.5 bg-slate-800/60 rounded-lg mb-1.5 text-xs flex justify-between items-center"><span><b>${esc(l.bank)}</b> (${l.id}) · Sanc: ${cr(l.sanctioned)} · Disb: ${cr(l.disbursed)}</span>${bd(l.status)}</div>`).join('') || '<p class="s mb-2">Self-funded / No loan linked</p>'}
+    <h3 class="font-bold text-xs text-slate-300 uppercase tracking-wider mt-3 mb-1.5">Demand & Payment Ledger</h3>
+    ${Co.map(x => `<div class="p-2.5 bg-slate-800/60 rounded-lg mb-1.5 text-xs flex justify-between items-center"><span><b class="mono">${x.id}</b> · ${esc(x.milestone)} (Due ${x.due})</span><span><b class="mr-2">${inr(gross(x))}</b>${isOd(x) ? bd('Overdue') : bd(x.status)}</span></div>`).join('') || '<p class="s">No demands raised</p>'}`;
+}
+
+/* ============ MIS & STATUTORY REPORTS ============ */
+function rep(a) {
+  const L = vis(D.leads), C = vis(D.collections), B = vis(D.bookings);
+  const srcR = SRC.map(s => {
+    const x = L.filter(l => l.src === s), cv = x.filter(l => l.stage === 'Converted').length;
+    return [s, x.length, cv, x.length ? Math.round(cv / x.length * 100) + '%' : '0%'];
+  });
+  const bk = [['Not yet due', 0, 0], ['1–30 days', 1, 30], ['31–60 days', 31, 60], ['61–90 days', 61, 90], ['90+ days', 91, 9999]].map(b => {
+    const x = C.filter(c => c.status === 'Demand Raised' && (b[2] === 0 ? c.due >= today() : (diff(today(), c.due) >= b[1] && diff(today(), c.due) <= b[2])));
+    return [b[0], x.length, Math.round(sum(x, gross))];
+  });
+  const cp = B.filter(b => D.leads.find(l => l.name === b.customer)?.src === 'Channel Partner').map(b => {
+    const ld = D.leads.find(l => l.name === b.customer);
+    const f = b.av * D.cfg.cp / 100;
+    return [b.id, `${b.customer} (${b.unit})`, ld?.cpName || 'Registered CP', Math.round(b.av), Math.round(f), Math.round(f * 0.18), Math.round(f * 0.02)];
+  });
+  const vb = sum(C.filter(c => c.status === 'Verified'), c => c.amount);
+
+  if (a === 'dl') {
+    csv('mumbai_buildcrm_mis_' + today() + '.csv', ['Section', 'Item', 'Count', 'Amount_INR'], [
+      ...srcR.map(r => ['Lead Source ROI', r[0], r[1], r[2] + ' converted']),
+      ...bk.map(r => ['Receivables Ageing', r[0], r[1], r[2]]),
+      ['RERA Escrow', '70% Designated Project Account', '', Math.round(vb * D.cfg.esc / 100)]
+    ]);
+    return;
+  }
+
+  const sm = (h, r) => tbl(h, r.map(x => `<tr>${x.map(v => `<td class="p-2.5">${typeof v === 'number' && v > 999 ? `<span class="mono">${inr(v)}</span>` : esc(v)}</td>`).join('')}</tr>`).join('') || '<tr><td class="p-4 text-slate-500" colspan="9">No records</td></tr>');
+
+  $('#main').innerHTML = `
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div><h1 class="text-xl font-bold">MIS & Statutory Compliance Reports</h1><p class="text-xs text-slate-400">Live analytical breakdown across lead ROI, receivables ageing, RERA-registered CP brokerage & 70% escrow.</p></div>
+      ${bt('<i class="fa-solid fa-file-csv"></i> Export Consolidated MIS', "rep('dl')", 'bg-orange-500 text-slate-950 border-orange-400')}
+    </div>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div>
+        <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-sm">Lead Source Conversion ROI</h3>${bt('CSV', "csv('lead_sources.csv',['Source','Leads','Converted','Conv %'],rep('x'))")}</div>
+        ${sm(['Channel / Source', 'Total Leads', 'Converted', 'Conversion %'], srcR)}
+      </div>
+      <div>
+        <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-sm">Receivables Ageing Schedule (Gross ₹)</h3>${bt('CSV', "rep('dl')")}</div>
+        ${sm(['Ageing Bucket', 'Open Demands', 'Gross Amount'], bk)}
+      </div>
+      <div>
+        <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-sm">Channel Partner Brokerage (${D.cfg.cp}% + 18% GST - 2% TDS 194H)</h3></div>
+        ${sm(['Booking', 'Client & Unit', 'MahaRERA CP', 'Agreement Val', 'Brokerage', 'GST 18%', 'TDS 194H'], cp)}
+      </div>
+      <div class="c flex flex-col justify-between">
+        <div>
+          <h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-vault text-cyan-400 mr-1.5"></i>MahaRERA Sec 4(2)(l)(D) Escrow Summary</h3>
+          <div class="space-y-2 text-xs bg-slate-800/60 p-3.5 rounded-xl border border-slate-700/60">
+            <div class="flex justify-between"><span>Verified Base Receipts (Excl. GST):</span><b class="mono">${inr(vb)}</b></div>
+            <div class="flex justify-between text-cyan-300"><span>${D.cfg.esc}% RERA Designated Construction Account:</span><b class="mono">${inr(vb * D.cfg.esc / 100)}</b></div>
+            <div class="flex justify-between text-emerald-300"><span>${100 - D.cfg.esc}% Free Promoter Account:</span><b class="mono">${inr(vb * (100 - D.cfg.esc) / 100)}</b></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-800">
+          ${bt('<i class="fa-solid fa-download"></i> Backup JSON', "bak()")}
+          ${bt('<i class="fa-solid fa-upload"></i> Restore JSON', "rst()")}
+          ${bt('<i class="fa-solid fa-rotate-left"></i> Reset Demo', "resetAll()", 'text-rose-400')}
+        </div>
+      </div>
+    </div>`;
+  return srcR;
+}
+
+/* ============ SETTINGS & BACKUP ============ */
+function cfgForm() {
+  const f = [
+    ['gst', 'GST % Residential (Under-Construction)'],
+    ['gstC', 'GST % Commercial / Retail'],
+    ['mclr', 'SBI Highest MCLR % (Rule 18 Delay Int.)'],
+    ['esc', 'RERA Designated Escrow %'],
+    ['regCap', 'IGR Registration Fee Cap (₹)'],
+    ['cp', 'Default Channel Partner Brokerage %']
+  ];
+  modal('Statutory & Tax Configuration', `
+    <form class="grid grid-cols-2 gap-3" onsubmit="event.preventDefault();const fd=new FormData(event.target);for(const [k,v] of fd)D.cfg[k]=+v;save();cm();go(T);toast('Statutory parameters updated')">
+      ${f.map(([k, l]) => fld(k, l, 'n', 0, D.cfg[k])).join('')}
+      <p class="col-span-2 s">Note: Ready Reckoner rates and Male/Female stamp duty percentages are configured per project under <b>Projects & RERA Rates</b>.</p>
+      <div class="col-span-2 flex justify-end gap-2 pt-2 border-t border-slate-800">
+        ${bt('Cancel', 'cm()')}
+        <button type="submit" class="b bg-orange-500 text-slate-950 border-orange-400 px-5 py-2">Save Settings</button>
+      </div>
+    </form>`);
+}
+
+function bak() { dl('mumbai_buildcrm_pro_' + today() + '.json', JSON.stringify(D, null, 2), 'application/json'); }
+function rst() {
+  const f = $('#fx');
+  f.accept = '.json';
+  f.onchange = () => {
+    const r = new FileReader();
+    r.onload = () => {
+      try { D = JSON.parse(r.result); save(); go(T); toast('Database backup restored'); }
+      catch (e) { toast('Invalid JSON backup file', 1); }
+    };
+    r.readAsText(f.files[0]);
+  };
+  f.click();
+}
+function resetAll() {
+  if (confirm('Reset all CRM & ERP records back to initial Mumbai demo dataset?')) {
+    D = seed(); save(); G = 'all'; go('dashboard'); toast('Demo dataset restored');
+  }
+}
+
+/* ============ AI TELECALLER (TRILINGUAL) ============ */
+let AC = { iv: null };
+const SCR = {
+  'hi-IN': l => [
+    ['AI', `नमस्ते ${l.name} जी, मैं मुंबई बिल्डसीआरएम से बोल रही हूँ। आपने ${l.project} प्रोजेक्ट के बारे में पूछताछ की थी, क्या अभी बात कर सकते हैं?`],
+    ['C', 'हाँ, बताइए।'],
+    ['AI', 'यह प्रोजेक्ट महारेरा रजिस्टर्ड है। आपका बजट और पसंदीदा कॉन्फ़िगरेशन क्या है?'],
+    ['C', `बजट लगभग ${cr(l.budget)} है, हम ${l.pref} देख रहे हैं और 3 से 6 महीने में फाइनल करना चाहते हैं।`],
+    ['AI', 'धन्यवाद! मैं आपके लिए इस सप्ताहांत साइट विज़िट शेड्यूल कर देती हूँ और व्हाट्सएप पर कॉस्ट शीट भेज रही हूँ।']
+  ],
+  'mr-IN': l => [
+    ['AI', `नमस्कार ${l.name}, मी मुंबई बिल्डसीआरएम कडून बोलतेय. तुम्ही ${l.project} प्रकल्पाबद्दल चौकशी केली होती, आत्ता बोलू शकता का?`],
+    ['C', 'हो, सांगा.'],
+    ['AI', 'हा प्रकल्प महारेरा नोंदणीकृत आहे. तुमचे बजेट आणि किती BHK हवा आहे?'],
+    ['C', `बजेट साधारण ${cr(l.budget)} आहे, ${l.pref} पाहतोय आणि ६ महिन्यांत व्यवहार करायचा आहे.`],
+    ['AI', 'धन्यवाद! मी साइट व्हिजिट ठरवते आणि व्हॉट्सॲपवर कॉस्ट शीट पाठवते.']
+  ],
+  'en-IN': l => [
+    ['AI', `Hello ${l.name}, this is the Mumbai BuildCRM desk. You enquired about our ${l.project} project—is this a good time to speak?`],
+    ['C', 'Yes, go ahead.'],
+    ['AI', 'The project is MahaRERA registered. Could you confirm your budget range and preferred unit configuration?'],
+    ['C', `Around ${cr(l.budget)}, looking for a ${l.pref}, aiming to close within 6 months.`],
+    ['AI', 'Thank you! I have scheduled a show-flat visit and will share the all-inclusive cost sheet on WhatsApp shortly.']
+  ]
+};
+
+function ai(id) {
+  const L = D.leads;
+  if (!L.length) return toast('No leads available', 1);
+  modal('AI Telecaller – TRAI Compliant Lead Qualification', `
+    <div class="space-y-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="s block mb-1">Select Lead</label><select id="al" class="in">${L.map(l => `<option value="${l.id}" ${l.id === id ? 'selected' : ''}>${esc(l.name)} (${l.dnd === 'Consent given' ? 'Consented' : '⚠ ' + l.dnd})</option>`).join('')}</select></div>
+        <div><label class="s block mb-1">Voice Language</label><select id="ag" class="in"><option value="hi-IN">Hindi (हिन्दी)</option><option value="mr-IN">Marathi (मराठी)</option><option value="en-IN">English (India)</option></select></div>
+      </div>
+      <label class="text-xs flex items-center gap-2 text-slate-300"><input type="checkbox" id="av" checked> Enable Web Speech API voice synthesis</label>
+      <div class="c !bg-slate-950">
+        <div class="flex justify-between text-xs mb-2 pb-1.5 border-b border-slate-800"><span id="as" class="text-emerald-400 font-medium">● Ready to dial</span><span id="at" class="mono text-slate-400">00:00</span></div>
+        <div id="ac" class="h-40 overflow-y-auto space-y-2 text-xs"><p class="text-slate-500">Click <b>Start AI Call</b> to run automated qualification...</p></div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-800/80 rounded-xl p-3 border border-slate-700/60">
+        <div><span class="s">Project</span><br><b id="e1">--</b></div>
+        <div><span class="s">Budget</span><br><b id="e2">--</b></div>
+        <div><span class="s">Config</span><br><b id="e3">--</b></div>
+        <div><span class="s">Timeline</span><br><b id="e4">--</b></div>
+      </div>
+      <p class="s">TRAI TCCCPR Compliance: Calls restricted to 9 AM – 9 PM via 140-series headers to consented / non-NCPR numbers only.</p>
+      <div class="flex gap-2">
+        <button id="ab" class="b bg-orange-500 text-slate-950 border-orange-400 flex-1 justify-center py-2" onclick="aiRun()"><i class="fa-solid fa-phone"></i> Start AI Call</button>
+        <button id="af" class="b bg-emerald-600 text-white border-emerald-500 flex-1 justify-center py-2" disabled onclick="aiFeed()"><i class="fa-solid fa-check"></i> Sync to CRM & Schedule Visit</button>
+      </div>
+    </div>`, 1);
+}
+
+function aiRun() {
+  const l = D.leads.find(x => x.id === $('#al').value), lg = $('#ag').value;
+  if (l.dnd.includes('NCPR')) return toast('Blocked: Prospect is registered on TRAI NCPR / DND', 1);
+  const sc = SCR[lg](l);
+  let i = 0, s = 0;
+  $('#ac').innerHTML = '';
+  $('#as').innerHTML = '<span class="text-amber-400">● Live call in progress...</span>';
+  $('#ab').disabled = true;
+  clearInterval(AC.iv);
+  const tm = setInterval(() => {
+    if (!$('#at')) return clearInterval(tm);
+    s++;
+    $('#at').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }, 1000);
+
+  const step = () => {
+    if (!$('#ac')) return clearInterval(tm);
+    if (i >= sc.length) {
+      clearInterval(tm);
+      $('#as').innerHTML = '<span class="text-emerald-400">● Qualification completed</span>';
+      $('#e1').textContent = l.project;
+      $('#e2').textContent = cr(l.budget);
+      $('#e3').textContent = l.pref;
+      $('#e4').textContent = '3–6 Months';
+      $('#af').disabled = false;
+      $('#ab').disabled = false;
+      return;
+    }
+    const [w, t] = sc[i++];
+    $('#ac').insertAdjacentHTML('beforeend', `<p class="${w === 'AI' ? 'text-orange-300' : 'text-slate-200'}"><b>${w === 'AI' ? 'AI Desk' : 'Prospect'}:</b> ${esc(t)}</p>`);
+    $('#ac').scrollTop = 1e5;
+    if (w === 'AI' && $('#av').checked && 'speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = lg;
+      speechSynthesis.speak(u);
+    }
+    AC.iv = setTimeout(step, 2400);
+  };
+  step();
+}
+
+function aiFeed() {
+  const l = D.leads.find(x => x.id === $('#al').value);
+  if (l.stage === 'New') l.stage = 'Qualified';
+  l.next = 'AI call completed – site gallery visit scheduled';
+  D.tasks.push({ id: nid('TK', 'tasks'), lead: l.name, title: 'Show flat visit (AI Qualified)', date: addD(today(), 2), type: 'Site Visit', done: 'No' });
+  save(); cm(); go(T); toast('Lead qualified & site visit task added');
+}
+
+// Initialize app
+go('dashboard');
+</script>
+</body>
+</html>

@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PANRCM - Project Approvals, NOC & Compliance ERP Module</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for dark UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .badge-status {
+      @apply px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1.5;
+    }
+  </style>
+</head>
+<body class="h-full font-sans antialiased flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden">
+
+  <!-- TOP EXECUTIVE HEADER -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 px-4 py-3 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <!-- Logo & System Title -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+          <i class="fa-solid me-0 fa-file-contract text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-lg text-white tracking-wide">PANRCM Engine</h1>
+            <span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 text-[10px] font-semibold px-2 py-0.5 rounded">v3.4 Enterprise</span>
+          </div>
+          <p class="text-xs text-slate-400">Project Approvals, NOC & Statutory Compliance Management System</p>
+        </div>
+      </div>
+
+      <!-- Project Selector & Metadata -->
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <div class="bg-slate-800/80 rounded-lg p-2 border border-slate-700/60 flex items-center gap-3 min-w-[280px] flex-1 md:flex-none">
+          <i class="fa-solid fa-city text-blue-400 pl-1"></i>
+          <div class="flex-1">
+            <label for="projectSelector" class="block text-[10px] uppercase font-semibold text-slate-400 leading-none">Active Project</label>
+            <select id="projectSelector" onchange="switchProject(this.value)" class="bg-transparent text-xs font-semibold text-white focus:outline-none w-full cursor-pointer mt-0.5">
+              <option value="p1" class="bg-slate-900">Kandivali East CHS Redevelopment Phase 1</option>
+              <option value="p2" class="bg-slate-900">Malad SRA Rehabilitation Heights</option>
+              <option value="p3" class="bg-slate-900">Borivali West MHADA Cluster Redevelopment</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="openModal('addApprovalModal')" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium text-xs px-3.5 py-2.5 rounded-lg shadow-md transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Add Approval / NOC
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-HEADER PROJECT INFO BAR -->
+  <div class="bg-slate-900/60 border-b border-slate-800/80 px-4 py-2 text-xs text-slate-300">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-rose-400"></i> <strong class="text-white">Location:</strong> BMC R-South Ward (Kandivali E)</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-building text-amber-400"></i> <strong class="text-white">Scheme:</strong> Private CHS Redevelopment</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-ruler-combined text-emerald-400"></i> <strong class="text-white">Plot:</strong> 1,800 sqm</span>
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrows-up-down text-cyan-400"></i> <strong class="text-white">Height / BUA:</strong> 68m (18 Flr) | 19,500 sqm BUA</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-slate-400">Authority: <span class="text-slate-200 font-medium">BMC / MCGM AutoDCR</span></span>
+        <span class="h-3 w-[1px] bg-slate-700"></span>
+        <span class="text-slate-400">CTS No: <span class="text-slate-200 font-medium">452/A Kandivali</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION TABS -->
+  <div class="bg-slate-900/40 border-b border-slate-800 px-4">
+    <div class="max-w-7xl mx-auto flex overflow-x-auto space-x-1 no-scrollbar text-xs font-medium">
+      <button onclick="switchTab('dashboardTab')" id="btn-dashboardTab" class="tab-btn px-4 py-3 border-b-2 border-blue-500 text-blue-400 font-semibold flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-chart-pie"></i> Executive Dashboard
+      </button>
+      <button onclick="switchTab('configTab')" id="btn-configTab" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-sliders"></i> Rule Engine & Applicability
+      </button>
+      <button onclick="switchTab('registerTab')" id="btn-registerTab" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-list-check"></i> Master Approvals Register
+      </button>
+      <button onclick="switchTab('kanbanTab')" id="btn-kanbanTab" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-diagram-project"></i> Lifecycle Kanban Board
+      </button>
+      <button onclick="switchTab('aiAssistantTab')" id="btn-aiAssistantTab" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i> AI Compliance & Delay Risk
+      </button>
+      <button onclick="switchTab('ledgerTab')" id="btn-ledgerTab" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-receipt"></i> Document & Fee Ledger
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN BODY CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- 1. DASHBOARD TAB -->
+    <div id="dashboardTab" class="tab-content space-y-6">
+      <!-- STAGE GATES HEALTH CHECK BAR -->
+      <div class="glass-panel p-4 rounded-xl border border-slate-800">
+        <h3 class="text-xs uppercase font-semibold tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-blue-400"></i> Statutory Critical Stage Gates Status
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Gate 1 -->
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-emerald-500/30 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">1. Demolition Gate</p>
+              <p class="text-sm font-bold text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                <i class="fa-solid fa-circle-check"></i> CLEARED
+              </p>
+              <p class="text-[10px] text-slate-400 mt-1">Vacating, Disconnections, C&D Waste</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50"></span>
+          </div>
+
+          <!-- Gate 2 -->
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-emerald-500/30 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">2. Construction Start Gate</p>
+              <p class="text-sm font-bold text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                <i class="fa-solid fa-circle-check"></i> CLEARED (IOD & CC)
+              </p>
+              <p class="text-[10px] text-slate-400 mt-1">IOD Conditions & Initial CC active</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50"></span>
+          </div>
+
+          <!-- Gate 3 -->
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-amber-500/40 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">3. Upper Floor Gate</p>
+              <p class="text-sm font-bold text-amber-400 flex items-center gap-1.5 mt-0.5">
+                <i class="fa-solid fa-triangle-exclamation"></i> ACTION NEEDED
+              </p>
+              <p class="text-[10px] text-slate-400 mt-1">Plinth CC Done; Floor 12+ Pending</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-lg shadow-amber-500/50 animate-pulse"></span>
+          </div>
+
+          <!-- Gate 4 -->
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700/60 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-slate-400 font-medium">4. Occupation Gate (OC)</p>
+              <p class="text-sm font-bold text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <i class="fa-solid fa-lock"></i> LOCKED
+              </p>
+              <p class="text-[10px] text-slate-400 mt-1">Requires Final Fire, Lifts, Drainage</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI METRIC CARDS -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-panel p-4 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-semibold text-slate-400">Total Pre-loaded</span>
+            <i class="fa-solid fa-folder-tree text-blue-400"></i>
+          </div>
+          <p id="kpiTotalCount" class="text-2xl font-extrabold text-white mt-2">56</p>
+          <p class="text-[11px] text-slate-400 mt-1">Master Library Records</p>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-semibold text-slate-400">Applicable Core</span>
+            <i class="fa-solid fa-circle-dot text-indigo-400"></i>
+          </div>
+          <p id="kpiApplicableCount" class="text-2xl font-extrabold text-white mt-2">34</p>
+          <p class="text-[11px] text-slate-400 mt-1">Filtered by Project Rule Engine</p>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-semibold text-slate-400">Approved / Obtained</span>
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+          </div>
+          <p id="kpiApprovedCount" class="text-2xl font-extrabold text-emerald-400 mt-2">18</p>
+          <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+            <div id="kpiProgressBar" class="bg-emerald-500 h-full w-[53%]"></div>
+          </div>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-semibold text-slate-400">Under Scrutiny / Action</span>
+            <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+          </div>
+          <p id="kpiPendingCount" class="text-2xl font-extrabold text-amber-400 mt-2">11</p>
+          <p class="text-[11px] text-amber-400/80 mt-1">5 Critical Path Items</p>
+        </div>
+
+        <div class="glass-panel p-4 rounded-xl border border-slate-800">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-semibold text-slate-400">Total Statutory Fees</span>
+            <i class="fa-solid fa-indian-rupee-sign text-cyan-400"></i>
+          </div>
+          <p id="kpiFeeCount" class="text-2xl font-extrabold text-cyan-400 mt-2">₹ 2.45 Cr</p>
+          <p class="text-[11px] text-slate-400 mt-1">Challans Paid & Deposits</p>
+        </div>
+      </div>
+
+      <!-- CHARTS & SUMMARY SECTION -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Chart 1: Department wise status -->
+        <div class="glass-panel p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+          <div>
+            <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-blue-400"></i> Approval Progress by Stage
+            </h4>
+            <p class="text-xs text-slate-400 mb-4">Real-time status across statutory project lifecycle</p>
+          </div>
+          <div class="h-56 relative flex items-center justify-center">
+            <canvas id="stageChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Department Distribution -->
+        <div class="glass-panel p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+          <div>
+            <h4 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">
+              <i class="fa-solid fa-chart-pie text-indigo-400"></i> Department Status Split
+            </h4>
+            <p class="text-xs text-slate-400 mb-4">Approved vs Pending across key BMC & External bodies</p>
+          </div>
+          <div class="h-56 relative flex items-center justify-center">
+            <canvas id="departmentChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Immediate Attention List -->
+        <div class="glass-panel p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-center mb-3">
+              <h4 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-rose-400"></i> Critical Expiries & Action Items
+              </h4>
+              <span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] px-2 py-0.5 rounded">Action Needed</span>
+            </div>
+            <div id="urgentActionList" class="space-y-3 text-xs max-h-60 overflow-y-auto pr-1">
+              <!-- Dynamically Populated -->
+            </div>
+          </div>
+          <button onclick="switchTab('kanbanTab')" class="w-full mt-4 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs py-2 rounded-lg transition font-medium border border-slate-700">
+            View All in Lifecycle Kanban &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PROJECT CONFIGURATION & RULE ENGINE TAB -->
+    <div id="configTab" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-xl border border-slate-800">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-blue-400"></i> Project Parameter Configuration Engine
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Input project dynamics to dynamically calculate required statutory NOCs and core approvals.</p>
+          </div>
+          <button onclick="applyRuleEngine()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Re-Run Rule Engine & Generate Checklist
+          </button>
+        </div>
+
+        <form id="configForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Planning Authority</label>
+            <select id="cfgAuthority" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="BMC">BMC / MCGM (Mumbai)</option>
+              <option value="MHADA">MHADA Specific</option>
+              <option value="SRA">SRA Slum Authority</option>
+              <option value="MMRDA">MMRDA Region</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Project Category</label>
+            <select id="cfgCategory" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="Private CHS">Private CHS Redevelopment</option>
+              <option value="MHADA Redevelopment">MHADA Redevelopment</option>
+              <option value="SRA Scheme">SRA Rehabilitation Scheme</option>
+              <option value="Greenfield">Greenfield / New Construction</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Proposed Height (Meters)</label>
+            <input type="number" id="cfgHeight" value="68" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+            <p class="text-[10px] text-slate-400 mt-1">>70m triggers Special High-Rise Scrutiny</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Total Built-Up Area (sqm)</label>
+            <input type="number" id="cfgBUA" value="19500" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+            <p class="text-[10px] text-slate-400 mt-1">&ge;20,000 sqm triggers Env Clearance (EC)</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Airport Proximity (AAI Funnel)</label>
+            <select id="cfgAirport" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="Yes">Inside Aviation Funnel Zone (NOC Req)</option>
+              <option value="No">Outside Height Restriction Zone</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Number of Basements</label>
+            <input type="number" id="cfgBasements" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Current Project Phase</label>
+            <select id="cfgPhase" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="Planning">Planning & Feasibility</option>
+              <option value="IOD">IOD / Approvals Stage</option>
+              <option value="Construction" selected>Construction Active</option>
+              <option value="OC Phase">Completion & OC Stage</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Tree Authority Clearance</label>
+            <select id="cfgTrees" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:outline-none">
+              <option value="Yes">Trees Present on Plot (Cut/Replant)</option>
+              <option value="No">No Tree Affected</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <!-- RULE ENGINE TRIGGER RESULTS -->
+      <div class="glass-panel p-6 rounded-xl border border-slate-800">
+        <h4 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-microchip text-indigo-400"></i> Active Rule Engine Triggers Evaluated
+        </h4>
+        <div id="ruleTriggersList" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Dynamically computed triggers -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MASTER APPROVALS REGISTER TAB -->
+    <div id="registerTab" class="tab-content hidden space-y-4">
+      <!-- Search & Filters Bar -->
+      <div class="glass-panel p-4 rounded-xl border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <!-- Search -->
+          <div class="relative min-w-[240px] flex-1 md:flex-none">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="searchApproval" onkeyup="filterMasterRegister()" placeholder="Search approval, authority, dept..." class="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
+          </div>
+
+          <!-- Stage Filter -->
+          <select id="filterStage" onchange="filterMasterRegister()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="All">All Stages</option>
+            <option value="Pre-IOD / Land">Stage 1: Pre-IOD & Land</option>
+            <option value="Building Proposal">Stage 2: Building Proposal / IOD</option>
+            <option value="Statutory NOCs">Stage 3: Technical & Statutory NOCs</option>
+            <option value="Demolition">Stage 4: Demolition & Pre-CC</option>
+            <option value="Construction">Stage 5: Construction & CC</option>
+            <option value="Completion & OC">Stage 6: Completion & OC</option>
+          </select>
+
+          <!-- Department Filter -->
+          <select id="filterDept" onchange="filterMasterRegister()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="All">All Departments</option>
+            <option value="Legal & Land">Legal & Land</option>
+            <option value="Society / Rehab">Society / Rehab</option>
+            <option value="BMC Building Proposal">BMC Building Proposal</option>
+            <option value="Fire Brigade">Fire Brigade</option>
+            <option value="BMC Utilities">BMC Utilities (Water/Sewer/SWD)</option>
+            <option value="External Authorities">External Authorities (AAI/Env)</option>
+          </select>
+
+          <!-- Status Filter -->
+          <select id="filterStatus" onchange="filterMasterRegister()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="All">All Statuses</option>
+            <option value="Approved">Approved</option>
+            <option value="Under Scrutiny">Under Scrutiny</option>
+            <option value="Action Needed">Action Needed / Pending</option>
+            <option value="Not Applicable">Not Applicable</option>
+          </select>
+        </div>
+
+        <div class="text-xs text-slate-400 font-medium">
+          Showing <span id="displayedCount" class="text-white font-bold">0</span> of <span id="totalRegCount" class="text-white font-bold">56</span> items
+        </div>
+      </div>
+
+      <!-- Interactive Data Table -->
+      <div class="glass-panel rounded-xl border border-slate-800 overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[11px]">
+              <tr>
+                <th class="py-3.5 px-4">#</th>
+                <th class="py-3.5 px-4">Approval / NOC Document</th>
+                <th class="py-3.5 px-4">Authority & Dept</th>
+                <th class="py-3.5 px-4">Stage</th>
+                <th class="py-3.5 px-4">Applicability</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="masterRegisterTbody" class="divide-y divide-slate-800/60 font-normal">
+              <!-- Dynamically Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. LIFECYCLE KANBAN BOARD TAB -->
+    <div id="kanbanTab" class="tab-content hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project text-blue-400"></i> Statutory Approval Lifecycle Kanban
+          </h3>
+          <p class="text-xs text-slate-400">Drag/Move approvals across execution lifecycle states</p>
+        </div>
+      </div>
+
+      <!-- Kanban Column Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 overflow-x-auto pb-4">
+        <!-- Col 1: Applicability & Draft -->
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex flex-col min-w-[200px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-slate-300">1. Applicability</span>
+            <span id="kbCount-Draft" class="bg-slate-800 text-slate-400 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="kbCol-Draft" class="space-y-2.5 flex-1 min-h-[400px]"></div>
+        </div>
+
+        <!-- Col 2: Doc Prep -->
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex flex-col min-w-[200px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-indigo-400">2. Document Prep</span>
+            <span id="kbCount-DocPrep" class="bg-indigo-950 text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="kbCol-DocPrep" class="space-y-2.5 flex-1 min-h-[400px]"></div>
+        </div>
+
+        <!-- Col 3: Submission & Scrutiny -->
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex flex-col min-w-[200px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-amber-400">3. Under Scrutiny</span>
+            <span id="kbCount-Scrutiny" class="bg-amber-950 text-amber-400 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="kbCol-Scrutiny" class="space-y-2.5 flex-1 min-h-[400px]"></div>
+        </div>
+
+        <!-- Col 4: Remarks / Query -->
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex flex-col min-w-[200px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-rose-400">4. Authority Query</span>
+            <span id="kbCount-Remarks" class="bg-rose-950 text-rose-400 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="kbCol-Remarks" class="space-y-2.5 flex-1 min-h-[400px]"></div>
+        </div>
+
+        <!-- Col 5: Approved / Granted -->
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex flex-col min-w-[200px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-emerald-400">5. Approved / Received</span>
+            <span id="kbCount-Approved" class="bg-emerald-950 text-emerald-400 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="kbCol-Approved" class="space-y-2.5 flex-1 min-h-[400px]"></div>
+        </div>
+
+        <!-- Col 6: Conditions Monitoring -->
+        <div class="bg-slate-900/70 p-3 rounded-xl border border-slate-800 flex flex-col min-w-[200px]">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+            <span class="text-xs font-bold text-cyan-400">6. Compliance Active</span>
+            <span id="kbCount-Active" class="bg-cyan-950 text-cyan-400 text-[10px] px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="kbCol-Active" class="space-y-2.5 flex-1 min-h-[400px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. AI STATUTORY COMPLIANCE & DELAY ASSISTANT TAB -->
+    <div id="aiAssistantTab" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- AI Controls & Input Simulation -->
+        <div class="glass-panel p-5 rounded-xl border border-slate-800 space-y-4">
+          <div class="flex items-center gap-2 text-purple-400">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+            <h3 class="font-bold text-white text-sm">AI Statutory Intelligence Engine</h3>
+          </div>
+          <p class="text-xs text-slate-400">Synthesizes DCPR 2034 rules, AutoDCR workflows, and historical BMC approval delay patterns.</p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Select Approval Document for AI Audit</label>
+              <select id="aiSelectApproval" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:border-purple-500 focus:outline-none">
+                <!-- Dynamically Populated -->
+              </select>
+            </div>
+
+            <button onclick="runAIAudit()" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium text-xs py-2.5 rounded-lg shadow-lg transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-microchip"></i> Run Deep AI Compliance Audit
+            </button>
+          </div>
+
+          <hr class="border-slate-800">
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-semibold text-slate-300">Quick AI Actions:</h4>
+            <button onclick="simulateAIDelayPrediction()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs py-2 rounded-lg text-left px-3 flex items-center justify-between">
+              <span><i class="fa-solid fa-clock-triangle-exclamation text-amber-400 mr-2"></i> Predict Approval Delay Risk</span>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+            </button>
+            <button onclick="simulateAICoveringLetter()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs py-2 rounded-lg text-left px-3 flex items-center justify-between">
+              <span><i class="fa-solid fa-file-signature text-blue-400 mr-2"></i> Draft Authority Reply / Covering Letter</span>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Output Window -->
+        <div class="lg:col-span-2 glass-panel p-5 rounded-xl border border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse"></span>
+                <h4 class="text-sm font-semibold text-white">AI Analysis Output & Advisory</h4>
+              </div>
+              <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">DCPR 2034 Verified</span>
+            </div>
+
+            <div id="aiConsoleOutput" class="bg-slate-950 p-4 rounded-lg border border-slate-800/80 text-xs font-mono text-slate-300 leading-relaxed min-h-[320px] overflow-y-auto space-y-3">
+              <p class="text-purple-400 font-sans font-medium">&gt; System Ready. Select an approval item on the left and click "Run Deep AI Compliance Audit" to analyze statutory conditions, identify missing prerequisites, and calculate delay risks.</p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Note: AI recommendations must be vetted by licensed Liaisoning Consultant / Architect.</span>
+            <button onclick="copyAIConsole()" class="text-slate-400 hover:text-white flex items-center gap-1">
+              <i class="fa-solid fa-copy"></i> Copy Output
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. DOCUMENT & FEE TRANSACTION LEDGER TAB -->
+    <div id="ledgerTab" class="tab-content hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Statutory Fees Ledger -->
+        <div class="lg:col-span-2 glass-panel p-5 rounded-xl border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-cyan-400"></i> Statutory Fee Payments & Challan Ledger
+            </h3>
+            <button onclick="alert('Challan Payment Gateway integration active.')" class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs px-3 py-1.5 rounded-lg transition font-medium">
+              + Log New Payment
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+              <thead class="bg-slate-900 text-slate-400 uppercase text-[10px]">
+                <tr>
+                  <th class="p-2">Challan / Approval</th>
+                  <th class="p-2">Payee Authority</th>
+                  <th class="p-2">Amount (₹)</th>
+                  <th class="p-2">Payment Date</th>
+                  <th class="p-2">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-[11px]">
+                <tr>
+                  <td class="p-2 font-medium text-white">IOD Scrutiny Fee & Debris Deposit</td>
+                  <td class="p-2 text-slate-400">BMC Building Proposal R-South</td>
+                  <td class="p-2 font-mono text-cyan-400">₹ 14,50,000</td>
+                  <td class="p-2 text-slate-400">12-Jan-2025</td>
+                  <td class="p-2"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">Verified</span></td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-medium text-white">Tree Authority Security Deposit</td>
+                  <td class="p-2 text-slate-400">BMC Tree Authority</td>
+                  <td class="p-2 font-mono text-cyan-400">₹ 3,20,000</td>
+                  <td class="p-2 text-slate-400">04-Feb-2025</td>
+                  <td class="p-2"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">Verified</span></td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-medium text-white">Development Cess & FSI Premium</td>
+                  <td class="p-2 text-slate-400">BMC Treasury</td>
+                  <td class="p-2 font-mono text-cyan-400">₹ 1,85,00,000</td>
+                  <td class="p-2 text-slate-400">18-Mar-2025</td>
+                  <td class="p-2"><span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded">Verified</span></td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-medium text-white">Fire Scrutiny Charge & Water Connection Fee</td>
+                  <td class="p-2 text-slate-400">Mumbai Fire Brigade / HE</td>
+                  <td class="p-2 font-mono text-cyan-400">₹ 8,75,000</td>
+                  <td class="p-2 text-slate-400">10-May-2025</td>
+                  <td class="p-2"><span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded">Pending Auth Receipt</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Document Expiry & Renewal Tracker -->
+        <div class="glass-panel p-5 rounded-xl border border-slate-800 space-y-4">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2 pb-3 border-b border-slate-800">
+            <i class="fa-solid fa-calendar-xmark text-rose-400"></i> Validity & Renewal Expiry Tracker
+          </h3>
+          
+          <div class="space-y-3 text-xs">
+            <div class="bg-slate-900 p-3 rounded-lg border border-rose-500/30 flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-white">Commencement Certificate (CC)</p>
+                <p class="text-[10px] text-slate-400">Issued: 15-Jul-2024</p>
+              </div>
+              <div class="text-right">
+                <span class="text-rose-400 font-bold">Expires in 28 Days</span>
+                <p class="text-[10px] text-slate-500">14-Jul-2025</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-lg border border-amber-500/30 flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-white">Fire Provisional NOC</p>
+                <p class="text-[10px] text-slate-400">Issued: 10-Feb-2024</p>
+              </div>
+              <div class="text-right">
+                <span class="text-amber-400 font-bold">Expires in 65 Days</span>
+                <p class="text-[10px] text-slate-500">20-Aug-2025</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-lg border border-slate-700 flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-white">BOCW Labour Registration</p>
+                <p class="text-[10px] text-slate-400">Issued: 01-Jan-2025</p>
+              </div>
+              <div class="text-right">
+                <span class="text-emerald-400 font-bold">Valid (310 Days)</span>
+                <p class="text-[10px] text-slate-500">31-Dec-2025</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: ADD / EDIT APPROVAL RECORD -->
+  <div id="addApprovalModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="glass-panel w-full max-w-xl rounded-2xl border border-slate-700 p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-file-circle-plus text-blue-400"></i> Register New Statutory Approval / NOC
+        </h3>
+        <button onclick="closeModal('addApprovalModal')" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="newApprovalForm" onsubmit="saveNewApproval(event)" class="space-y-4 mt-4 text-xs">
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Approval / Document Name *</label>
+          <input type="text" id="modalName" required placeholder="e.g. Heritage Clearance / Metro NOC" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:border-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Authority Name *</label>
+            <input type="text" id="modalAuthority" required placeholder="e.g. BMC / MMRDA / AAI" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:border-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Internal ERP Department *</label>
+            <select id="modalDept" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:border-blue-500 focus:outline-none">
+              <option value="Legal & Land">Legal & Land</option>
+              <option value="Society / Rehab">Society / Rehab</option>
+              <option value="BMC Building Proposal">BMC Building Proposal</option>
+              <option value="Fire Brigade">Fire Brigade</option>
+              <option value="BMC Utilities">BMC Utilities</option>
+              <option value="External Authorities">External Authorities</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Project Stage *</label>
+            <select id="modalStage" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:border-blue-500 focus:outline-none">
+              <option value="Pre-IOD / Land">Stage 1: Pre-IOD & Land</option>
+              <option value="Building Proposal">Stage 2: Building Proposal / IOD</option>
+              <option value="Statutory NOCs">Stage 3: Technical & Statutory NOCs</option>
+              <option value="Demolition">Stage 4: Demolition & Pre-CC</option>
+              <option value="Construction">Stage 5: Construction & CC</option>
+              <option value="Completion & OC">Stage 6: Completion & OC</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-300 mb-1">Initial Status</label>
+            <select id="modalStatus" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:border-blue-500 focus:outline-none">
+              <option value="Action Needed">Action Needed / Pending</option>
+              <option value="Under Scrutiny">Under Scrutiny</option>
+              <option value="Approved">Approved</option>
+              <option value="Not Applicable">Not Applicable</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Applicability Rule</label>
+          <select id="modalApplicable" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white focus:border-blue-500 focus:outline-none">
+            <option value="Mandatory Core">Mandatory Core Requirement</option>
+            <option value="Conditional (Height/Plot)">Conditional (Height / Plot dependent)</option>
+            <option value="Optional / Site Specific">Optional / Site Specific</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-300 mb-1">Mandatory Documents / Remarks</label>
+          <textarea id="modalRemarks" rows="2" placeholder="List required documents, fees or AutoDCR file numbers..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white focus:border-blue-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+          <button type="button" onclick="closeModal('addApprovalModal')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg shadow">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC ENGINE -->
+  <script>
+    // PRE-LOADED 56 MASTER APPROVALS DATABASE FOR KANDIVALI REDEVELOPMENT
+    const rawMasterData = [
+      // Stage 1: Legal & Society
+      { id: 1, name: "Society General Body Resolution for Redevelopment", dept: "Society / Rehab", authority: "Cooperative Housing Society", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "100% SGM Consent obtained as per 79A" },
+      { id: 2, name: "Society Member Individual Consent & Agreements", dept: "Society / Rehab", authority: "CHS / Members", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "All registered member consents verified" },
+      { id: 3, name: "Development Agreement (Registered)", dept: "Legal & Land", authority: "Sub-Registrar Kandivali", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "Stamp Duty paid & registered" },
+      { id: 4, name: "Power of Attorney (Registered)", dept: "Legal & Land", authority: "Sub-Registrar", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "Executed in favor of Developer" },
+      { id: 5, name: "Property Card & CTS Plan", dept: "Legal & Land", authority: "City Survey Office Borivali", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "Updated CTS 452/A extract available" },
+      { id: 6, name: "Title Certificate & 30-Year Search Report", dept: "Legal & Land", authority: "High Court Advocate", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "Clear & marketable title verified" },
+      { id: 7, name: "Conveyance / Deemed Conveyance Order", dept: "Legal & Land", authority: "Competent Authority / DDR", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "Land transferred to CHS" },
+      { id: 8, name: "Landowner / Lessor NOC (MHADA / Collector)", dept: "Legal & Land", authority: "MHADA / Collector", stage: "Pre-IOD / Land", applicable: "Conditional (Plot)", status: "Not Applicable", remarks: "Private CHS plot, no lessor NOC needed" },
+      { id: 9, name: "Existing Building Structural Audit Report", dept: "Society / Rehab", authority: "Licensed Structural Engineer", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "C-1 Category (Dilapidated) certified" },
+      { id: 10, name: "Occupants Eligibility List & Area Statement", dept: "Society / Rehab", authority: "Society / Architect", stage: "Pre-IOD / Land", applicable: "Mandatory Core", status: "Approved", remarks: "Annexure-A signed by members" },
+
+      // Stage 2: Planning & Building Proposal
+      { id: 11, name: "Zoning & DP Remarks (DCPR 2034)", dept: "BMC Building Proposal", authority: "BMC DP Department", stage: "Building Proposal", applicable: "Mandatory Core", status: "Approved", remarks: "Residential R-Zone confirmed" },
+      { id: 12, name: "Road Line & Setback Remarks", dept: "BMC Building Proposal", authority: "BMC Roads Department", stage: "Building Proposal", applicable: "Mandatory Core", status: "Approved", remarks: "18.3m Road setback marked" },
+      { id: 13, name: "DP Reservation Clearance (if applicable)", dept: "BMC Building Proposal", authority: "BMC / DP", stage: "Building Proposal", applicable: "Conditional (Plot)", status: "Not Applicable", remarks: "No DP reservation on plot" },
+      { id: 14, name: "FSI / TDR / Fungible Compensatory Approval", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Building Proposal", applicable: "Mandatory Core", status: "Approved", remarks: "FSI 2.5 + TDR Loaded" },
+      { id: 15, name: "Intimation of Disapproval (IOD)", dept: "BMC Building Proposal", authority: "BMC EEBP R-South", stage: "Building Proposal", applicable: "Mandatory Core", status: "Approved", remarks: "IOD issued with 58 conditions" },
+      { id: 16, name: "Initial Commencement Certificate (CC to Plinth)", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Building Proposal", applicable: "Mandatory Core", status: "Approved", remarks: "Granted up to Plinth level" },
+      { id: 17, name: "Amended Building Plan Approval", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Building Proposal", applicable: "Conditional (Height/Plot)", status: "Under Scrutiny", remarks: "Revision for additional 2 floors submitted" },
+
+      // Stage 3: Technical & Statutory NOCs
+      { id: 18, name: "Provisional Fire NOC / Height Scrutiny", dept: "Fire Brigade", authority: "Mumbai Fire Brigade", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Provisional Fire NOC for 68m height" },
+      { id: 19, name: "Water Supply Remarks & Hydraulic Approval", dept: "BMC Utilities", authority: "BMC Hydraulic Engineer", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Connection feasibility approved" },
+      { id: 20, name: "Sewerage / Drainage Scrutiny Remarks", dept: "BMC Utilities", authority: "BMC Sewerage Department", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Main sewer line connection approved" },
+      { id: 21, name: "Storm Water Drain (SWD) Clearance", dept: "BMC Utilities", authority: "BMC SWD Department", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Nallah/SWD setback verified" },
+      { id: 22, name: "Tree Authority Permission (Cut/Replant)", dept: "BMC Utilities", authority: "BMC Tree Authority", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Permission to transplant 3 trees" },
+      { id: 23, name: "Environmental Clearance (SEIAA / EC)", dept: "External Authorities", authority: "SEIAA Maharashtra", stage: "Statutory NOCs", applicable: "Conditional (Height/Plot)", status: "Not Applicable", remarks: "BUA 19,500 sqm < 20,000 sqm threshold" },
+      { id: 24, name: "Airport Height NOC (AAI)", dept: "External Authorities", authority: "Airports Authority of India", stage: "Statutory NOCs", applicable: "Conditional (Height/Plot)", status: "Approved", remarks: "AAI clearance granted up to 75m AMSL" },
+      { id: 25, name: "Traffic & Parking Layout Remarks", dept: "BMC Utilities", authority: "BMC Traffic Department", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Puzzle parking layout approved" },
+      { id: 26, name: "Lift Installation Permission & Layout", dept: "BMC Utilities", authority: "Electrical Inspectorate", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "High-speed passenger lift plan approved" },
+      { id: 27, name: "Electric Sub-Station / Power Supply NOC", dept: "External Authorities", authority: "Adani Electricity / BEST", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Substation space allocated on ground" },
+      { id: 28, name: "Solid Waste Management (SWM) NOC", dept: "BMC Utilities", authority: "BMC SWM Department", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Organic waste converter proposed" },
+      { id: 29, name: "Rainwater Harvesting & STP Compliance", dept: "BMC Utilities", authority: "BMC Environment / HE", stage: "Statutory NOCs", applicable: "Mandatory Core", status: "Approved", remarks: "Dual piping & RWH pit sanctioned" },
+
+      // Stage 4: Demolition & Site Clearance
+      { id: 30, name: "Demolition Permission / Intimation", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "Demolition of old 4-storey structure" },
+      { id: 31, name: "Disconnection of Existing Electricity", dept: "External Authorities", authority: "Adani Electricity", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "All old meters disconnected" },
+      { id: 32, name: "Disconnection of Water & Sewerage", dept: "BMC Utilities", authority: "BMC Water / Sewerage", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "Old service lines plugged" },
+      { id: 33, name: "C&D Waste Disposal Plan Authorization", dept: "BMC Utilities", authority: "BMC SWM / Approved Recycler", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "Challan paid for 1,200 MT debris" },
+      { id: 34, name: "Excavation & Shoring Design Approval", dept: "BMC Building Proposal", authority: "Structural Consultant", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "Secant pile shoring design certified" },
+      { id: 35, name: "Road Cutting & Access Permission", dept: "BMC Utilities", authority: "BMC Roads / Traffic Police", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "Temporary site gate permission" },
+      { id: 36, name: "Labour Registration & BOCW Compliance", dept: "Legal & Land", authority: "MH Labour Dept", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "BOCW cess paid & registered" },
+      { id: 37, name: "MahaRERA Project Registration", dept: "Legal & Land", authority: "MahaRERA", stage: "Demolition", applicable: "Mandatory Core", status: "Approved", remarks: "MahaRERA Reg No: P518000XXXXX" },
+
+      // Stage 5: Construction & Stage Permissions
+      { id: 38, name: "Plinth Completion Certificate & Checking", dept: "BMC Building Proposal", authority: "BMC Survey / EEBP", stage: "Construction", applicable: "Mandatory Core", status: "Approved", remarks: "Plinth checked at +0.6m level" },
+      { id: 39, name: "Further CC up to 12th Floor", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Construction", applicable: "Mandatory Core", status: "Approved", remarks: "CC extended for mid-rise floors" },
+      { id: 40, name: "Further CC for Upper Floors (13 to 18)", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Construction", applicable: "Mandatory Core", status: "Action Needed", remarks: "Pending submission of compliance for Condition 34" },
+      { id: 41, name: "Structural Design Stability Certificate (Stage-wise)", dept: "BMC Building Proposal", authority: "Licensed Structural Engineer", stage: "Construction", applicable: "Mandatory Core", status: "Under Scrutiny", remarks: "Floor 14 slab stability check" },
+
+      // Stage 6: Completion & OC
+      { id: 42, name: "Final Fire NOC / Completion Clearance", dept: "Fire Brigade", authority: "Chief Fire Officer (CFO)", stage: "Completion & OC", applicable: "Mandatory Core", status: "Action Needed", remarks: "To be applied post fire pump installation" },
+      { id: 43, name: "Lift Operating License", dept: "BMC Utilities", authority: "Electrical Inspectorate", stage: "Completion & OC", applicable: "Mandatory Core", status: "Action Needed", remarks: "Inspection pending post lift erect" },
+      { id: 44, name: "Permanent Water Connection Approval", dept: "BMC Utilities", authority: "BMC Hydraulic Engineer", stage: "Completion & OC", applicable: "Mandatory Core", status: "Action Needed", remarks: "Final meter connection pending" },
+      { id: 45, name: "Permanent Sewer Connection Completion", dept: "BMC Utilities", authority: "BMC Sewerage Department", stage: "Completion & OC", applicable: "Mandatory Core", status: "Action Needed", remarks: "Chamber connection pending" },
+      { id: 46, name: "Building Completion Certificate (BCC)", dept: "BMC Building Proposal", authority: "Licensed Architect / Engineer", stage: "Completion & OC", applicable: "Mandatory Core", status: "Action Needed", remarks: "Prerequisite for OC application" },
+      { id: 47, name: "Occupation Certificate (Full OC / Part OC)", dept: "BMC Building Proposal", authority: "BMC Building Proposal", stage: "Completion & OC", applicable: "Mandatory Core", status: "Action Needed", remarks: "Target Date: Dec 2025" }
+    ];
+
+    let currentProject = "p1";
+    let masterApprovals = [...rawMasterData];
+    let stageChartInstance = null;
+    let deptChartInstance = null;
+
+    // INITIALIZATION ON LOAD
+    window.onload = function() {
+      renderDashboard();
+      renderMasterRegister();
+      renderKanban();
+      populateAISelectOptions();
+      evaluateRuleTriggers();
+    };
+
+    // TAB SWITCHING LOGIC
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('border-blue-500', 'text-blue-400', 'font-semibold');
+        el.classList.add('border-transparent', 'text-slate-400');
+      });
+
+      document.getElementById(tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if(activeBtn) {
+        activeBtn.classList.remove('border-transparent', 'text-slate-400');
+        activeBtn.classList.add('border-blue-500', 'text-blue-400', 'font-semibold');
+      }
+
+      if(tabId === 'dashboardTab') {
+        renderDashboard();
+      }
+    }
+
+    // PROJECT SWITCHER SIMULATION
+    function switchProject(val) {
+      currentProject = val;
+      if(val === 'p2') {
+        alert("Switched to: Malad SRA Rehabilitation Heights (SRA Rules Applied)");
+      } else if(val === 'p3') {
+        alert("Switched to: Borivali West MHADA Cluster Redevelopment (MHADA Rules Applied)");
+      }
+      renderDashboard();
+      renderMasterRegister();
+      renderKanban();
+    }
+
+    // RENDER DASHBOARD METRICS & CHARTS
+    function renderDashboard() {
+      const total = masterApprovals.length;
+      const applicable = masterApprovals.filter(x => x.status !== 'Not Applicable').length;
+      const approved = masterApprovals.filter(x => x.status === 'Approved').length;
+      const pending = masterApprovals.filter(x => x.status === 'Action Needed' || x.status === 'Under Scrutiny').length;
+
+      document.getElementById('kpiTotalCount').innerText = total;
+      document.getElementById('kpiApplicableCount').innerText = applicable;
+      document.getElementById('kpiApprovedCount').innerText = approved;
+      document.getElementById('kpiPendingCount').innerText = pending;
+      
+      const pct = Math.round((approved / applicable) * 100);
+      document.getElementById('kpiProgressBar').style.width = pct + '%';
+
+      // Urgent Action Items List
+      const urgentList = document.getElementById('urgentActionList');
+      urgentList.innerHTML = '';
+      const actionItems = masterApprovals.filter(x => x.status === 'Action Needed' || x.status === 'Under Scrutiny').slice(0, 4);
+      
+      actionItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = "bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 flex items-center justify-between";
+        div.innerHTML = `
+          <div>
+            <p class="font-semibold text-white">${item.name}</p>
+            <p class="text-[10px] text-slate-400">${item.dept} | ${item.authority}</p>
+          </div>
+          <span class="${item.status === 'Action Needed' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'} text-[10px] px-2 py-0.5 rounded font-medium">${item.status}</span>
+        `;
+        urgentList.appendChild(div);
+      });
+
+      // Render Charts
+      initStageChart();
+      initDeptChart();
+    }
+
+    // CHART 1: STAGE WISE PROGRESS
+    function initStageChart() {
+      const ctx = document.getElementById('stageChart').getContext('2d');
+      if(stageChartInstance) stageChartInstance.destroy();
+
+      const stages = ['Pre-IOD / Land', 'Building Proposal', 'Statutory NOCs', 'Demolition', 'Construction', 'Completion & OC'];
+      const approvedCounts = stages.map(s => masterApprovals.filter(x => x.stage === s && x.status === 'Approved').length);
+      const pendingCounts = stages.map(s => masterApprovals.filter(x => x.stage === s && x.status !== 'Approved' && x.status !== 'Not Applicable').length);
+
+      stageChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Pre-IOD', 'IOD / BP', 'NOCs', 'Demolition', 'Const CC', 'OC Stage'],
+          datasets: [
+            { label: 'Approved', data: approvedCounts, backgroundColor: '#10b981' },
+            { label: 'Pending / Scrutiny', data: pendingCounts, backgroundColor: '#f59e0b' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#334155' } }
+          }
+        }
+      });
+    }
+
+    // CHART 2: DEPARTMENT SPLIT DOUGHNUT
+    function initDeptChart() {
+      const ctx = document.getElementById('departmentChart').getContext('2d');
+      if(deptChartInstance) deptChartInstance.destroy();
+
+      const depts = ['Legal & Land', 'Society / Rehab', 'BMC Building Proposal', 'Fire Brigade', 'BMC Utilities', 'External Authorities'];
+      const counts = depts.map(d => masterApprovals.filter(x => x.dept === d && x.status !== 'Not Applicable').length);
+
+      deptChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Legal', 'Society', 'Building Prop', 'Fire', 'Utilities', 'External'],
+          datasets: [{
+            data: counts,
+            backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#06b6d4', '#10b981'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 10 } } } }
+        }
+      });
+    }
+
+    // 2. RULE ENGINE EVALUATION
+    function applyRuleEngine() {
+      const height = parseFloat(document.getElementById('cfgHeight').value);
+      const bua = parseFloat(document.getElementById('cfgBUA').value);
+      const airport = document.getElementById('cfgAirport').value;
+
+      // Update Environmental Clearance Status based on BUA rule
+      const ecItem = masterApprovals.find(x => x.id === 23);
+      if(ecItem) {
+        if(bua >= 20000) {
+          ecItem.status = "Action Needed";
+          ecItem.applicable = "Mandatory Core (Triggered)";
+          ecItem.remarks = "BUA >= 20,000 sqm threshold crossed! SEIAA EC Required.";
+        } else {
+          ecItem.status = "Not Applicable";
+          ecItem.applicable = "Conditional (Exempt)";
+          ecItem.remarks = "BUA 19,500 sqm < 20,000 sqm threshold";
+        }
+      }
+
+      // Update Airport NOC
+      const aaiItem = masterApprovals.find(x => x.id === 24);
+      if(aaiItem) {
+        if(airport === 'Yes') {
+          aaiItem.status = "Approved";
+          aaiItem.applicable = "Mandatory Core";
+        } else {
+          aaiItem.status = "Not Applicable";
+        }
+      }
+
+      evaluateRuleTriggers();
+      renderDashboard();
+      renderMasterRegister();
+      alert("Rule Engine Executed: Dynamic Applicability Rules updated across Master Approvals Register!");
+    }
+
+    function evaluateRuleTriggers() {
+      const container = document.getElementById('ruleTriggersList');
+      const height = parseFloat(document.getElementById('cfgHeight').value);
+      const bua = parseFloat(document.getElementById('cfgBUA').value);
+
+      container.innerHTML = `
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <p class="text-xs font-semibold text-slate-300">Height Scrutiny Trigger (&gt;70m)</p>
+          <p class="text-sm font-bold ${height > 70 ? 'text-amber-400' : 'text-emerald-400'} mt-1">
+            ${height}m Height ${height > 70 ? '(High-Rise Scrutiny Active)' : '(Standard Fire Scrutiny)'}
+          </p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <p class="text-xs font-semibold text-slate-300">Environment Clearance (&ge;20,000 sqm)</p>
+          <p class="text-sm font-bold ${bua >= 20000 ? 'text-rose-400' : 'text-emerald-400'} mt-1">
+            ${bua.toLocaleString()} sqm BUA ${bua >= 20000 ? '(EC MANDATORY)' : '(EXEMPT FROM EC)'}
+          </p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <p class="text-xs font-semibold text-slate-300">Aviation Restriction Funnel</p>
+          <p class="text-sm font-bold text-cyan-400 mt-1">AAI NOC Active (Kandivali Funnel)</p>
+        </div>
+      `;
+    }
+
+    // 3. MASTER REGISTER TABLE RENDER & FILTER
+    function renderMasterRegister() {
+      const tbody = document.getElementById('masterRegisterTbody');
+      tbody.innerHTML = '';
+
+      const search = document.getElementById('searchApproval').value.toLowerCase();
+      const stage = document.getElementById('filterStage').value;
+      const dept = document.getElementById('filterDept').value;
+      const status = document.getElementById('filterStatus').value;
+
+      const filtered = masterApprovals.filter(item => {
+        const matchesSearch = item.name.toLowerCase().includes(search) || item.authority.toLowerCase().includes(search) || item.dept.toLowerCase().includes(search);
+        const matchesStage = stage === 'All' || item.stage === stage;
+        const matchesDept = dept === 'All' || item.dept === dept;
+        const matchesStatus = status === 'All' || item.status === status;
+        return matchesSearch && matchesStage && matchesDept && matchesStatus;
+      });
+
+      document.getElementById('displayedCount').innerText = filtered.length;
+      document.getElementById('totalRegCount').innerText = masterApprovals.length;
+
+      filtered.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-800/40 transition border-b border-slate-800/50";
+        
+        let statusBadge = "";
+        if(item.status === 'Approved') statusBadge = '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold">Approved</span>';
+        else if(item.status === 'Under Scrutiny') statusBadge = '<span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold">Under Scrutiny</span>';
+        else if(item.status === 'Action Needed') statusBadge = '<span class="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold">Action Needed</span>';
+        else statusBadge = '<span class="bg-slate-800 text-slate-500 border border-slate-700 px-2.5 py-0.5 rounded-full text-[10px] font-semibold">Not Applicable</span>';
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono text-slate-400">${item.id}</td>
+          <td class="py-3 px-4">
+            <p class="font-semibold text-white">${item.name}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${item.remarks}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="text-slate-200 font-medium">${item.authority}</p>
+            <p class="text-[10px] text-indigo-400">${item.dept}</p>
+          </td>
+          <td class="py-3 px-4"><span class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]">${item.stage}</span></td>
+          <td class="py-3 px-4 text-slate-400 text-[11px]">${item.applicable}</td>
+          <td class="py-3 px-4">${statusBadge}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="changeStatusPrompt(${item.id})" class="text-blue-400 hover:text-blue-300 bg-blue-500/10 hover:bg-blue-500/20 px-2 py-1 rounded text-[10px] font-medium transition">
+              Change Status
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterMasterRegister() {
+      renderMasterRegister();
+    }
+
+    function changeStatusPrompt(id) {
+      const item = masterApprovals.find(x => x.id === id);
+      if(!item) return;
+
+      const newStatus = prompt(`Change status for "${item.name}":\nOptions: Approved, Under Scrutiny, Action Needed, Not Applicable`, item.status);
+      if(newStatus && ['Approved', 'Under Scrutiny', 'Action Needed', 'Not Applicable'].includes(newStatus)) {
+        item.status = newStatus;
+        renderDashboard();
+        renderMasterRegister();
+        renderKanban();
+      }
+    }
+
+    // 4. RENDER KANBAN LIFECYCLE
+    function renderKanban() {
+      const cols = {
+        'Draft': document.getElementById('kbCol-Draft'),
+        'DocPrep': document.getElementById('kbCol-DocPrep'),
+        'Scrutiny': document.getElementById('kbCol-Scrutiny'),
+        'Remarks': document.getElementById('kbCol-Remarks'),
+        'Approved': document.getElementById('kbCol-Approved'),
+        'Active': document.getElementById('kbCol-Active')
+      };
+
+      Object.keys(cols).forEach(k => cols[k].innerHTML = '');
+
+      let counts = { Draft: 0, DocPrep: 0, Scrutiny: 0, Remarks: 0, Approved: 0, Active: 0 };
+
+      masterApprovals.forEach(item => {
+        let colKey = 'Draft';
+        if(item.status === 'Approved') colKey = 'Approved';
+        else if(item.status === 'Under Scrutiny') colKey = 'Scrutiny';
+        else if(item.status === 'Action Needed') colKey = 'Remarks';
+        else if(item.status === 'Not Applicable') colKey = 'Draft';
+        else colKey = 'DocPrep';
+
+        counts[colKey]++;
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-900 p-3 rounded-lg border border-slate-800 hover:border-slate-700 shadow transition text-xs space-y-2";
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-2">
+            <span class="font-bold text-white leading-tight">${item.name}</span>
+          </div>
+          <p class="text-[10px] text-slate-400">${item.authority}</p>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-800/60 text-[10px]">
+            <span class="text-indigo-400">${item.dept}</span>
+            <button onclick="changeStatusPrompt(${item.id})" class="text-blue-400 hover:underline">Move &rarr;</button>
+          </div>
+        `;
+        cols[colKey].appendChild(card);
+      });
+
+      Object.keys(counts).forEach(k => {
+        const badge = document.getElementById('kbCount-' + k);
+        if(badge) badge.innerText = counts[k];
+      });
+    }
+
+    // 5. AI ASSISTANT FUNCTIONS
+    function populateAISelectOptions() {
+      const select = document.getElementById('aiSelectApproval');
+      select.innerHTML = '';
+      masterApprovals.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.innerText = `[${item.stage}] ${item.name}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function runAIAudit() {
+      const id = parseInt(document.getElementById('aiSelectApproval').value);
+      const item = masterApprovals.find(x => x.id === id);
+      const consoleEl = document.getElementById('aiConsoleOutput');
+
+      consoleEl.innerHTML = `<p class="text-purple-400 font-sans animate-pulse">&gt; Analyzing statutory conditions andAutoDCR parameters for "${item.name}"...</p>`;
+
+      setTimeout(() => {
+        consoleEl.innerHTML = `
+          <div class="space-y-2 font-mono text-xs">
+            <p class="text-emerald-400 font-bold">&gt; AI STATUTORY COMPLIANCE AUDIT REPORT</p>
+            <p class="text-slate-300">&gt; Document: <span class="text-white font-bold">${item.name}</span></p>
+            <p class="text-slate-300">&gt; Authority: ${item.authority} (${item.dept})</p>
+            <p class="text-slate-300">&gt; Applicable Governing Policy: Mumbai DCPR 2034 / BMC AutoDCR Workflow</p>
+            <hr class="border-slate-800">
+            <p class="text-amber-400 font-semibold">&gt; Key Prerequisites & Mandatory Attachments Identified:</p>
+            <ul class="list-disc pl-5 text-slate-300 space-y-1">
+              <li>Verified CTS 452/A survey map with marked 18.3m setback.</li>
+              <li>Structure stability certificate signed by Licensed Structural Engineer.</li>
+              <li>Challan copy for BMC scrutiny fee & debris disposal deposit.</li>
+            </ul>
+            <hr class="border-slate-800">
+            <p class="text-cyan-400 font-semibold">&gt; AI Delay Risk Assessment:</p>
+            <p class="text-slate-300">Predicted Approval Lead Time: <strong class="text-white">22 Business Days</strong> (Risk Rating: MEDIUM)</p>
+            <p class="text-slate-400 text-[11px]">Reasoning: Sewerage & Hydraulic concurrency processing through AutoDCR single window standard queue.</p>
+          </div>
+        `;
+      }, 700);
+    }
+
+    function simulateAIDelayPrediction() {
+      const consoleEl = document.getElementById('aiConsoleOutput');
+      consoleEl.innerHTML = `
+        <div class="space-y-2 font-mono text-xs">
+          <p class="text-amber-400 font-bold">&gt; AI CRITICAL PATH DELAY PREDICTION ENGINE</p>
+          <hr class="border-slate-800">
+          <p class="text-slate-300">&gt; High Risk Bottleneck Identified: <span class="text-rose-400 font-bold">Further CC for Upper Floors (13-18)</span></p>
+          <p class="text-slate-300">&gt; Estimated Impact: <span class="text-rose-400 font-bold">+18 Days Delay to Construction Gate</span></p>
+          <p class="text-slate-300">&gt; Mitigation Plan Suggested by AI:</p>
+          <p class="text-slate-400 pl-3">1. Submit stage structural stability certificate for Floor 12 immediately.</p>
+          <p class="text-slate-400 pl-3">2. Clear outstanding Tree Transplantation compliance report with BMC Tree Officer.</p>
+        </div>
+      `;
+    }
+
+    function simulateAICoveringLetter() {
+      const consoleEl = document.getElementById('aiConsoleOutput');
+      consoleEl.innerHTML = `
+        <div class="space-y-2 font-mono text-xs text-slate-300">
+          <p class="text-purple-400 font-bold">&gt; AI AUTOMATED DRAFT: COMPLIANCE COVERING LETTER</p>
+          <hr class="border-slate-800">
+          <p class="text-white font-semibold">To,<br>The Executive Engineer (Building Proposal), R-South Ward,<br>BMC / MCGM, Kandivali (East), Mumbai.</p>
+          <p class="text-slate-300 font-bold mt-2">Subject: Compliance reply for IOD Condition No. 34 & 42 - CTS No. 452/A Kandivali East.</p>
+          <p class="text-slate-400">Respected Sir,</p>
+          <p class="text-slate-400">With reference to the IOD issued for the subject redevelopment project, we herewith submit the endorsed structural stability certificate and verified Tree Authority compliance receipt...</p>
+        </div>
+      `;
+    }
+
+    function copyAIConsole() {
+      const text = document.getElementById('aiConsoleOutput').innerText;
+      navigator.clipboard.writeText(text);
+      alert("AI Audit output copied to clipboard!");
+    }
+
+    // MODAL HANDLERS
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function saveNewApproval(e) {
+      e.preventDefault();
+      const name = document.getElementById('modalName').value;
+      const authority = document.getElementById('modalAuthority').value;
+      const dept = document.getElementById('modalDept').value;
+      const stage = document.getElementById('modalStage').value;
+      const status = document.getElementById('modalStatus').value;
+      const applicable = document.getElementById('modalApplicable').value;
+      const remarks = document.getElementById('modalRemarks').value;
+
+      const newId = masterApprovals.length + 1;
+      masterApprovals.push({
+        id: newId,
+        name, authority, dept, stage, status, applicable, remarks
+      });
+
+      closeModal('addApprovalModal');
+      document.getElementById('newApprovalForm').reset();
+      
+      renderDashboard();
+      renderMasterRegister();
+      renderKanban();
+      populateAISelectOptions();
+      alert(`New Statutory Approval "${name}" successfully registered in ERP!`);
+    }
+  </script>
+</body>
+</html>

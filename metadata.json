@@ -1,0 +1,6 @@
+{
+  "name": "SAM'S Solution India ERP",
+  "description": "Indian Construction & Real Estate Enterprise ERP Platform covering PMO, BOQ/RA Billing, Procurement, Finance/GST, Site Operations, Real Estate CRM, and AI Analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

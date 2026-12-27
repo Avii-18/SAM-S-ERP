@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectCode": "SAMS-MEP-G10",
+  "units": {
+    "length": "METERS",
+    "unitScale": 1.0,
+    "angle": "RADIAN",
+    "ifcUpAxis": "Z",
+    "gltfUpAxis": "Y",
+    "ifcToGltfRotationXRad": 1.5707963267948966
+  },
+  "building": {
+    "footprintWidthM": 30.0,
+    "footprintDepthM": 15.5,
+    "grossFloorAreaSqM": 465.0,
+    "floors": 10,
+    "floorToFloorM": 3.8,
+    "slabThicknessM": 0.2,
+    "ceilingHeightM": 2.5,
+    "beamDepthM": 0.4,
+    "beamSoffitZ": 3.4,
+    "columnSizeM": 0.45,
+    "columnGridX": [0.225, 7.5, 15.0, 22.5, 29.775],
+    "columnGridZ": [0.225, 7.75, 15.275],
+    "exteriorWallThicknessM": 0.2,
+    "partitionHeightM": 2.5,
+    "partitionThicknessM": 0.12
+  },
+  "core": {
+    "widthM": 13.0,
+    "depthM": 6.0,
+    "originX": 8.5,
+    "originZ": 0.2,
+    "wallThicknessM": 0.2,
+    "stairs": { "x": 8.7, "z": 0.4, "widthM": 4.2, "depthM": 3.4 },
+    "lifts": { "x": 13.1, "z": 0.4, "widthM": 4.0, "depthM": 3.0 },
+    "toilets": {
+      "x": 8.7,
+      "z": 4.0,
+      "widthM": 8.4,
+      "depthM": 2.0,
+      "wallTightOffsetM": 0.08,
+      "basinStopValveHeightM": 1.05,
+      "wcStopValveHeightM": 0.32
+    },
+    "shafts": {
+      "duct": { "x": 17.5, "z": 0.4, "widthM": 1.8, "depthM": 2.4 },
+      "wet": { "x": 17.5, "z": 3.0, "widthM": 1.8, "depthM": 1.5 },
+      "electrical": { "x": 17.5, "z": 4.7, "widthM": 1.8, "depthM": 1.3 }
+    },
+    "plenumKnockouts": [
+      {
+        "id": "ko_shaft_east",
+        "label": "Shaft Strip East Face Knockout",
+        "x": 19.3,
+        "z": 0.5,
+        "widthM": 0.4,
+        "depthM": 5.3,
+        "yMin": 2.52,
+        "yMax": 3.58
+      },
+      {
+        "id": "ko_core_south",
+        "label": "Core South Wall Knockout",
+        "x": 9.0,
+        "z": 6.0,
+        "widthM": 10.2,
+        "depthM": 0.4,
+        "yMin": 2.52,
+        "yMax": 3.58
+      }
+    ]
+  },
+  "priorityBands": {
+    "duct": { "yMin": 3.07, "yMax": 3.56, "order": 1, "description": "HVAC Ducts (clears 3.40m beams w/ 25mm margin)" },
+    "drainage": { "yMin": 2.81, "yMax": 3.07, "order": 2, "description": "Gravity Drainage & Vent (DN110 + 1:80 fall budget)" },
+    "pressurised": { "yMin": 2.65, "yMax": 2.81, "order": 3, "description": "Pressurised Pipes (CHW, Sprinkler, DCW, DHW, Gas)" },
+    "containment": { "yMin": 2.55, "yMax": 2.65, "order": 4, "description": "Electrical Cable Tray (above 2.50m partitions)" }
+  },
+  "parallelRacks": {
+    "return_air": { "leader": "supply_air", "offsetM": 0.8 },
+    "chw_return": { "leader": "chw_flow", "offsetM": 0.3 },
+    "dhw": { "leader": "dcw", "offsetM": 0.26 },
+    "vent": { "leader": "drainage", "offsetM": 0.28 }
+  },
+  "voxel": {
+    "resolutionM": 0.1,
+    "zMoveCost": 5,
+    "turnPenalty": 3,
+    "maxSearchIterations": 8000
+  },
+  "sizing": {
+    "maxDuctVelocityMps": 5.0,
+    "maxDuctAspectRatio": 4.0,
+    "ductIncrementMm": 50,
+    "insulationThicknessM": 0.025,
+    "maxChwVelocityMps": 2.0,
+    "maxSprinklerVelocityMps": 6.0,
+    "drainageSlope": 0.0125,
+    "drainageStackDnMm": 110,
+    "maxDrainageStackFu": 560,
+    "maxCableTrayFillPct": 40,
+    "defaultTrayWidthM": 0.3,
+    "defaultTrayHeightM": 0.06,
+    "floorAirflowLpsPerSqM": 1.8,
+    "floorCoolingKwPerSqM": 0.11,
+    "chwDeltaTK": 6.0
+  },
+  "clash": {
+    "hardToleranceM": 0.001,
+    "clearanceM": 0.025,
+    "clusterRadiusM": 0.5
+  },
+  "colors": {
+    "arch": "#c8c8c8",
+    "hvac": "#2eaf4d",
+    "plumbing": "#2e6db4",
+    "fire": "#d92b2b",
+    "electrical": "#e8a020",
+    "clash": "#ff00ff"
+  },
+  "viewer": {
+    "minEdgeLengthM": 0.05,
+    "backgroundColor": "#141d1b",
+    "flatShading": true
+  },
+  "services": [
+    { "id": "supply_air", "name": "Supply Air", "discipline": "hvac", "band": "duct", "routingOrder": 1, "shape": "rect" },
+    { "id": "return_air", "name": "Return Air", "discipline": "hvac", "band": "duct", "routingOrder": 2, "shape": "rect" },
+    { "id": "drainage", "name": "Drainage", "discipline": "plumbing", "band": "drainage", "routingOrder": 3, "shape": "round" },
+    { "id": "vent", "name": "Vent", "discipline": "plumbing", "band": "drainage", "routingOrder": 4, "shape": "round" },
+    { "id": "dcw", "name": "Domestic Cold Water (DCW)", "discipline": "plumbing", "band": "pressurised", "routingOrder": 5, "shape": "round" },
+    { "id": "dhw", "name": "Domestic Hot Water (DHW)", "discipline": "plumbing", "band": "pressurised", "routingOrder": 6, "shape": "round" },
+    { "id": "gas", "name": "Gas", "discipline": "plumbing", "band": "pressurised", "routingOrder": 7, "shape": "round" },
+    { "id": "chw_flow", "name": "Chilled Water Flow (CHW-F)", "discipline": "hvac", "band": "pressurised", "routingOrder": 8, "shape": "round" },
+    { "id": "chw_return", "name": "Chilled Water Return (CHW-R)", "discipline": "hvac", "band": "pressurised", "routingOrder": 9, "shape": "round" },
+    { "id": "sprinkler", "name": "Sprinkler", "discipline": "fire", "band": "pressurised", "routingOrder": 10, "shape": "round" },
+    { "id": "cable_tray", "name": "Cable Containment", "discipline": "electrical", "band": "containment", "routingOrder": 11, "shape": "tray" },
+    { "id": "small_power", "name": "Small Power", "discipline": "electrical", "band": "containment", "routingOrder": 12, "shape": "round" }
+  ]
+}

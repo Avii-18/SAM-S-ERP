@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharjah Engineering & Technical Operations ERP (Enterprise Edition)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        eng: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                            blue: '#1d4ed8',
+                            blueHover: '#1e40af',
+                            teal: '#0d9488',
+                            amber: '#d97706',
+                            rose: '#e11d48',
+                            emerald: '#059669',
+                            indigo: '#4f46e5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; font-size: 10pt; }
+        }
+        .print-only { display: none; }
+        .active-tab {
+            border-bottom: 3px solid #1d4ed8;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .modal-bg {
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- HEADER BAR -->
+    <header class="bg-eng-900 text-white shadow-md no-print border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-blue-700 to-indigo-600 p-2.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-compass-drafting text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight leading-tight flex items-center gap-2">
+                        Engineering & Technical Department ERP
+                        <span id="activeFormatBadge" class="bg-blue-900 text-blue-200 text-[10px] px-2.5 py-0.5 rounded-full font-semibold border border-blue-700">
+                            Sharjah Master Drawing & Submittal Suite
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Master Drawing Register • Shop Drawings • RFIs • Material Submittals • BBS • Municipality NOCs • Site Operations Sync</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center space-x-3 text-sm">
+                <!-- Project Selector -->
+                <div class="bg-eng-800 px-2.5 py-1 rounded-lg border border-slate-700 flex items-center space-x-2">
+                    <i class="fa-solid fa-building text-blue-400 text-xs"></i>
+                    <span class="text-xs text-slate-300 font-medium">Project:</span>
+                    <select id="projectSelect" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer text-xs" onchange="switchProject(this.value)">
+                        <option value="shj-aljada">Aljada Residential Tower - Sharjah (PRJ-SHJ-01)</option>
+                        <option value="shj-saras">Saras Avenue Commercial - Sharjah (PRJ-SHJ-02)</option>
+                    </select>
+                </div>
+
+                <!-- Backup & Restore -->
+                <div class="flex items-center space-x-1 border-l border-slate-700 pl-2">
+                    <button onclick="exportJSON()" title="Export Backup JSON" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2 rounded-lg text-xs transition">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                    <label title="Import Backup JSON" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-2 rounded-lg text-xs cursor-pointer transition">
+                        <i class="fa-solid fa-upload"></i>
+                        <input type="file" id="importFileInput" class="hidden" accept=".json" onchange="importJSON(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-white border-b border-slate-200 no-print sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto space-x-6 text-sm custom-scrollbar">
+            <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap active-tab">
+                <i class="fa-solid fa-chart-pie"></i> 1. Eng. Executive Dashboard
+            </button>
+            <button onclick="switchTab('tab-drawings')" id="btn-tab-drawings" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap">
+                <i class="fa-solid fa-folder-tree"></i> 2. Master Drawing & Revision Register
+            </button>
+            <button onclick="switchTab('tab-shopdrawings')" id="btn-tab-shopdrawings" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap">
+                <i class="fa-solid fa-ruler-combined"></i> 3. Shop Drawings & Execution
+            </button>
+            <button onclick="switchTab('tab-rfis')" id="btn-tab-rfis" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap">
+                <i class="fa-solid fa-circle-question"></i> 4. Technical RFIs & Site Queries
+            </button>
+            <button onclick="switchTab('tab-submittals')" id="btn-tab-submittals" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap">
+                <i class="fa-solid fa-box-archive"></i> 5. Material Submittals & BBS
+            </button>
+            <button onclick="switchTab('tab-nocs')" id="btn-tab-nocs" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap">
+                <i class="fa-solid fa-stamp"></i> 6. Sharjah Authority NOCs & Permits
+            </button>
+            <button onclick="switchTab('tab-settings')" id="btn-tab-settings" class="nav-tab py-3 px-1 flex items-center gap-2 text-slate-600 hover:text-blue-700 whitespace-nowrap">
+                <i class="fa-solid fa-gear"></i> 7. Sharjah Project Settings
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- 1. EXECUTIVE DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content block space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block font-semibold uppercase tracking-wider">Total Drawings</span>
+                    <span id="kpi-total-dwgs" class="text-2xl font-extrabold text-slate-900 block mt-1">148</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Across All Disciplines</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block font-semibold uppercase tracking-wider">Approved (AFC/GFC)</span>
+                    <span id="kpi-afc-dwgs" class="text-2xl font-extrabold text-eng-emerald block mt-1">112</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Ready for Site Execution</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block font-semibold uppercase tracking-wider">Pending Consultant</span>
+                    <span id="kpi-pending-dwgs" class="text-2xl font-extrabold text-eng-amber block mt-1">24</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Under Review (S2)</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block font-semibold uppercase tracking-wider">Open RFIs</span>
+                    <span id="kpi-open-rfis" class="text-2xl font-extrabold text-eng-blue block mt-1">7</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Technical Clarifications</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block font-semibold uppercase tracking-wider">Pending Submittals</span>
+                    <span id="kpi-pend-subs" class="text-2xl font-extrabold text-purple-600 block mt-1">12</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Material & Datasheets</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[11px] text-slate-500 block font-semibold uppercase tracking-wider">NOC & Authorities</span>
+                    <span class="text-2xl font-extrabold text-teal-700 block mt-1">100%</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Sharjah Municipality Cleared</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-eng-blue"></i> Drawing Package Breakdown by Discipline
+                        </h3>
+                        <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">Master Register</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="chart-discipline"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-eng-amber"></i> Drawing Status Distribution
+                        </h3>
+                        <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-medium">AFC / Review Status</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="chart-status"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MASTER DRAWING & REVISION REGISTER -->
+        <section id="tab-drawings" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4 pb-2 border-b">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">2. Master Drawing & Revision Register (Editable & Real-Time)</h2>
+                        <p class="text-xs text-slate-500">Manage all Architectural, Structural, MEP, and Specialist packages with live version control and site distribution.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="openNewDrawingModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3.5 py-2 rounded-lg font-medium shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Register New Drawing / Revision
+                        </button>
+                        <button onclick="exportDrawingsCSV()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs px-3 py-2 rounded-lg font-medium shadow flex items-center gap-1">
+                            <i class="fa-solid fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">Drawing Number</th>
+                                <th class="p-2.5">Discipline</th>
+                                <th class="p-2.5">Title / Description</th>
+                                <th class="p-2.5">Current Rev</th>
+                                <th class="p-2.5">Status</th>
+                                <th class="p-2.5">Consultant Ref</th>
+                                <th class="p-2.5">Last Updated</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drawings-table-body" class="divide-y divide-slate-200">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SHOP DRAWINGS FOR EXECUTION -->
+        <section id="tab-shopdrawings" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4 pb-2 border-b">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">3. Shop Drawings & RCC Execution Register</h2>
+                        <p class="text-xs text-slate-500">Rebar shop drawings, Bar Bending Schedules (BBS), formwork layouts, pour sequences, and MEP sleeve drawings.</p>
+                    </div>
+                    <button onclick="openShopModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3.5 py-2 rounded-lg font-medium shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add Shop Drawing Item
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">Shop DWG Code</th>
+                                <th class="p-2.5">Element / Location</th>
+                                <th class="p-2.5">BBS / Package</th>
+                                <th class="p-2.5">Prepared By</th>
+                                <th class="p-2.5">Internal Review</th>
+                                <th class="p-2.5">Consultant Approval</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shop-table-body" class="divide-y divide-slate-200">
+                            <!-- Dynamic Shop Drawing Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TECHNICAL RFIs & SITE QUERIES -->
+        <section id="tab-rfis" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4 pb-2 border-b">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">4. Technical RFI Register & Site Clarifications</h2>
+                        <p class="text-xs text-slate-500">Track technical queries, linked drawing references, required response dates, and unblock site operations upon resolution.</p>
+                    </div>
+                    <button onclick="openRFIModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3.5 py-2 rounded-lg font-medium shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Raise New RFI
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">RFI #</th>
+                                <th class="p-2.5">Subject / Query</th>
+                                <th class="p-2.5">Drawing Ref</th>
+                                <th class="p-2.5">Location</th>
+                                <th class="p-2.5">Due Date</th>
+                                <th class="p-2.5">Status</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rfi-table-body" class="divide-y divide-slate-200">
+                            <!-- Dynamic RFI Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. MATERIAL SUBMITTALS & BBS -->
+        <section id="tab-submittals" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4 pb-2 border-b">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">5. Material Submittals & Technical Approvals</h2>
+                        <p class="text-xs text-slate-500">Track product datasheets, material samples, test certificates, and consultant disposition codes (Code A, B, C).</p>
+                    </div>
+                    <button onclick="openSubmittalModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3.5 py-2 rounded-lg font-medium shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add Material Submittal
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">Submittal Ref</th>
+                                <th class="p-2.5">Material Description</th>
+                                <th class="p-2.5">Brand / Supplier</th>
+                                <th class="p-2.5">Submitted Date</th>
+                                <th class="p-2.5">Consultant Code</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submittal-table-body" class="divide-y divide-slate-200">
+                            <!-- Dynamic Submittal Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. SHARJAH AUTHORITY NOCs & PERMITS -->
+        <section id="tab-nocs" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-4 pb-2 border-b">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">6. Sharjah Authority NOCs, Permits & Compliance Register</h2>
+                        <p class="text-xs text-slate-500">Track Sharjah Municipality, Civil Defense, SEWA (Electricity & Water), and RTA/Roads & Transport permits.</p>
+                    </div>
+                    <button onclick="openNocModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3.5 py-2 rounded-lg font-medium shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add Permit / NOC
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">Authority</th>
+                                <th class="p-2.5">Permit / NOC Description</th>
+                                <th class="p-2.5">Reference #</th>
+                                <th class="p-2.5">Issue Date</th>
+                                <th class="p-2.5">Expiry Date</th>
+                                <th class="p-2.5">Status</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="noc-table-body" class="divide-y divide-slate-200">
+                            <!-- Dynamic NOC Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. SHARJAH PROJECT SETTINGS -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-6">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">7. Sharjah Project Settings & Engineering Standards</h2>
+                        <p class="text-xs text-slate-500">Configure project codes, metric standards, currency, and cross-departmental notification rules.</p>
+                    </div>
+                    <span class="bg-blue-50 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold border border-blue-300">Active Framework: UAE / Sharjah Municipality</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Project Name</label>
+                        <input type="text" id="set-proj-name" class="w-full border rounded-lg p-2 font-bold" value="Aljada Residential Tower - Sharjah">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Project Code</label>
+                        <input type="text" id="set-proj-code" class="w-full border rounded-lg p-2 font-mono" value="PRJ-SHJ-ALJADA">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Project Timezone</label>
+                        <input type="text" id="set-proj-tz" class="w-full border rounded-lg p-2" value="Asia/Dubai (GST +4)">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Currency</label>
+                        <input type="text" id="set-proj-curr" class="w-full border rounded-lg p-2 font-bold" value="AED">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Lead Consultant</label>
+                        <input type="text" id="set-proj-consultant" class="w-full border rounded-lg p-2" value="Consolidated Engineering Consultants (CECC)">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Main Contractor</label>
+                        <input type="text" id="set-proj-contractor" class="w-full border rounded-lg p-2 font-bold" value="Meluha Construction LLC">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODALS -->
+    <!-- Modal: New Drawing -->
+    <div id="modalDrawing" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-base text-slate-800">Register New Drawing / Revision</h3>
+                <button onclick="closeModal('modalDrawing')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Drawing Number</label>
+                    <input type="text" id="m-dwg-no" class="w-full border rounded-lg p-2 font-mono" placeholder="A-L12-001">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Discipline Package</label>
+                    <select id="m-dwg-disc" class="w-full border rounded-lg p-2">
+                        <option value="Architectural (A)">Architectural (A)</option>
+                        <option value="Structural (S)">Structural (S)</option>
+                        <option value="Plumbing (P)">Plumbing (P)</option>
+                        <option value="Mechanical/HVAC (M)">Mechanical/HVAC (M)</option>
+                        <option value="Electrical (E)">Electrical (E)</option>
+                        <option value="Fire & Life Safety (F)">Fire & Life Safety (F)</option>
+                        <option value="Landscape (L)">Landscape (L)</option>
+                        <option value="MEP Coordination">MEP Coordination</option>
+                        <option value="Shop Drawing (RCC)">Shop Drawing (RCC)</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">Drawing Title / Description</label>
+                    <input type="text" id="m-dwg-title" class="w-full border rounded-lg p-2 font-semibold" placeholder="Level 12 Framing Plan and Reinforcement Details">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Current Revision</label>
+                    <select id="m-dwg-rev" class="w-full border rounded-lg p-2 font-bold text-blue-700">
+                        <option value="Rev A">Rev A (Preliminary)</option>
+                        <option value="Rev B">Rev B (Coordination)</option>
+                        <option value="Rev 0">Rev 0 (For Approval)</option>
+                        <option value="AFC">AFC (Approved for Construction)</option>
+                        <option value="GFC">GFC (Good for Construction)</option>
+                        <option value="As-Built">As-Built</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Status</label>
+                    <select id="m-dwg-status" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="Approved (AFC/GFC)">Approved (AFC/GFC)</option>
+                        <option value="Under Review (S2)">Under Review (S2)</option>
+                        <option value="Revision Required">Revision Required</option>
+                        <option value="Superseded">Superseded</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Consultant Ref</label>
+                    <input type="text" id="m-dwg-ref" class="w-full border rounded-lg p-2 font-mono" placeholder="CECC-STR-401">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Issue Date</label>
+                    <input type="date" id="m-dwg-date" class="w-full border rounded-lg p-2">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalDrawing')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Cancel</button>
+                <button onclick="saveDrawingModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Save Drawing</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Shop Drawing -->
+    <div id="modalShop" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-base text-slate-800">Add Shop Drawing / BBS Execution Item</h3>
+                <button onclick="closeModal('modalShop')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Shop Drawing Code</label>
+                    <input type="text" id="m-shop-code" class="w-full border rounded-lg p-2 font-mono" placeholder="SD-RCC-L12-01">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Element / Location</label>
+                    <input type="text" id="m-shop-elem" class="w-full border rounded-lg p-2" placeholder="Level 12 Columns & Shear Walls">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">BBS / Package</label>
+                    <input type="text" id="m-shop-bbs" class="w-full border rounded-lg p-2" placeholder="BBS-L12-COL-01">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Prepared By</label>
+                    <input type="text" id="m-shop-prep" class="w-full border rounded-lg p-2" placeholder="Meluha Technical Team">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Internal Review</label>
+                    <select id="m-shop-rev" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="Checked & Verified">Checked & Verified</option>
+                        <option value="Pending Review">Pending Review</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Consultant Approval</label>
+                    <select id="m-shop-appr" class="w-full border rounded-lg p-2 font-bold text-emerald-700">
+                        <option value="Code A - Approved">Code A - Approved</option>
+                        <option value="Code B - Approved as Noted">Code B - Approved as Noted</option>
+                        <option value="Code C - Revise & Resubmit">Code C - Revise & Resubmit</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalShop')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Cancel</button>
+                <button onclick="saveShopModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Save Shop Drawing</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: RFI -->
+    <div id="modalRFI" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-base text-slate-800">Raise Technical RFI</h3>
+                <button onclick="closeModal('modalRFI')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">RFI Number</label>
+                    <input type="text" id="m-rfi-no" class="w-full border rounded-lg p-2 font-mono" placeholder="RFI-SHJ-STR-045">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Drawing Reference</label>
+                    <input type="text" id="m-rfi-dwg" class="w-full border rounded-lg p-2 font-mono" placeholder="S-002 Rev 0">
+                </div>
+                <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">Query Subject & Technical Description</label>
+                    <input type="text" id="m-rfi-subj" class="w-full border rounded-lg p-2 font-semibold" placeholder="Clarification on beam-column junction reinforcement congestion at Grid B-4">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Location / Zone</label>
+                    <input type="text" id="m-rfi-loc" class="w-full border rounded-lg p-2" placeholder="Level 12 Slab Zone 2">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Required Response Date</label>
+                    <input type="date" id="m-rfi-date" class="w-full border rounded-lg p-2 font-bold">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalRFI')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Cancel</button>
+                <button onclick="saveRFIModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Submit RFI</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Material Submittal -->
+    <div id="modalSubmittal" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-base text-slate-800">Add Material Submittal</h3>
+                <button onclick="closeModal('modalSubmittal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Submittal Reference</label>
+                    <input type="text" id="m-sub-ref" class="w-full border rounded-lg p-2 font-mono" placeholder="MAT-SUB-STR-012">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Brand / Supplier</label>
+                    <input type="text" id="m-sub-brand" class="w-full border rounded-lg p-2" placeholder="Emirates Steel (ESAB)">
+                </div>
+                <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">Material Description</label>
+                    <input type="text" id="m-sub-desc" class="w-full border rounded-lg p-2 font-semibold" placeholder="High Yield Steel Reinforcement Bars Grade B500B">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Submitted Date</label>
+                    <input type="date" id="m-sub-date" class="w-full border rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Consultant Code</label>
+                    <select id="m-sub-code" class="w-full border rounded-lg p-2 font-bold text-emerald-700">
+                        <option value="Code A - Approved">Code A - Approved</option>
+                        <option value="Code B - Approved as Noted">Code B - Approved as Noted</option>
+                        <option value="Code C - Revise & Resubmit">Code C - Revise & Resubmit</option>
+                        <option value="Pending Review">Pending Review</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalSubmittal')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Cancel</button>
+                <button onclick="saveSubmittalModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Save Submittal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: NOC -->
+    <div id="modalNOC" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-base text-slate-800">Add Sharjah Authority Permit / NOC</h3>
+                <button onclick="closeModal('modalNOC')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Authority</label>
+                    <select id="m-noc-auth" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="Sharjah Municipality">Sharjah Municipality</option>
+                        <option value="Sharjah Civil Defense">Sharjah Civil Defense</option>
+                        <option value="SEWA (Electricity & Water)">SEWA (Electricity & Water)</option>
+                        <option value="RTA / Roads & Transport">RTA / Roads & Transport</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Reference Number</label>
+                    <input type="text" id="m-noc-ref" class="w-full border rounded-lg p-2 font-mono" placeholder="SHJ-MUNI-NOC-2026-88">
+                </div>
+                <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">Description</label>
+                    <input type="text" id="m-noc-desc" class="w-full border rounded-lg p-2" placeholder="Building Foundation & Piling Excavation NOC">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Issue Date</label>
+                    <input type="date" id="m-noc-issue" class="w-full border rounded-lg p-2">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Expiry Date</label>
+                    <input type="date" id="m-noc-exp" class="w-full border rounded-lg p-2 font-bold text-rose-600">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalNOC')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">Cancel</button>
+                <button onclick="saveNOCModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold">Save NOC</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Core Engineering & Technical State integrating the complete Drawing List dataset
+        let engData = {
+            project: "Aljada Residential Tower - Sharjah",
+            drawings: [
+                { id: 1, number: "A-00-01", disc: "Architectural (A)", title: "Cover sheet, Drawing index & Location plan", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-ARCH-01", date: "2026-01-10" },
+                { id: 2, number: "A-01-02", disc: "Architectural (A)", title: "Ground Floor Architectural General Arrangement", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-ARCH-02", date: "2026-01-15" },
+                { id: 3, number: "S-00-01", disc: "Structural (S)", title: "Structural Drawing Index & General Notes", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-STR-01", date: "2026-01-12" },
+                { id: 4, number: "S-01-05", disc: "Structural (S)", title: "Foundation Layout and Raft Reinforcement Details", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-STR-05", date: "2026-02-01" },
+                { id: 5, number: "S-12-01", disc: "Structural (S)", title: "Level 12 Framing Plan, Beams and Slab Details", rev: "Rev 0", status: "Under Review (S2)", ref: "CECC-STR-12", date: "2026-10-15" },
+                { id: 6, number: "P-01-01", disc: "Plumbing (P)", title: "Domestic Water Supply & Drainage Riser Layout", rev: "Rev B", status: "Under Review (S2)", ref: "CECC-PLU-01", date: "2026-10-20" },
+                { id: 7, number: "M-01-01", disc: "Mechanical/HVAC (M)", title: "Chilled Water Pipe Routing & AHU Equipment Schedule", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-HVAC-01", date: "2026-03-10" },
+                { id: 8, number: "E-01-01", disc: "Electrical (E)", title: "HT Single-Line Diagram & Substation Layout", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-ELC-01", date: "2026-03-15" },
+                { id: 9, number: "F-01-01", disc: "Fire & Life Safety (F)", title: "Fire Pump Room Layout & Wet Riser Schematics", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-FIRE-01", date: "2026-03-20" },
+                { id: 10, number: "L-01-01", disc: "Landscape (L)", title: "Landscape Master Plan, Hardscape & Irrigation Layout", rev: "Rev 0", status: "Under Review (S2)", ref: "CECC-LND-01", date: "2026-10-22" },
+                { id: 11, number: "MEP-CC-01", disc: "MEP Coordination", title: "Basement Coordinated Ceiling & Clash-Free Layout", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-MEP-01", date: "2026-04-05" },
+                { id: 12, number: "SD-RCC-01", disc: "Shop Drawing (RCC)", title: "Tower Crane Foundation & Dynamic Load Bearing Details", rev: "AFC", status: "Approved (AFC/GFC)", ref: "CECC-SD-01", date: "2026-02-10" }
+            ],
+            shopDrawings: [
+                { id: 1, code: "SD-RCC-L12-01", elem: "Level 12 Columns & Shear Walls", bbs: "BBS-L12-COL-01", prep: "Meluha Technical Team", rev: "Checked & Verified", appr: "Code A - Approved" },
+                { id: 2, code: "SD-RCC-L12-02", elem: "Level 12 Slab Reinforcement & Beams", bbs: "BBS-L12-SLAB-02", prep: "Meluha Technical Team", rev: "Checked & Verified", appr: "Code B - Approved as Noted" },
+                { id: 3, code: "SD-MEP-BSMT-01", elem: "Basement Drainage & Fire Sleeves", bbs: "N/A", prep: "MEP Engineering Team", rev: "Checked & Verified", appr: "Code A - Approved" }
+            ],
+            rfis: [
+                { id: 1, no: "RFI-SHJ-STR-045", subj: "Clarification on beam-column junction reinforcement congestion at Grid B-4", dwg: "S-12-01 Rev 0", loc: "Level 12 Slab Zone 2", date: "2026-11-05", status: "Open" },
+                { id: 2, no: "RFI-SHJ-MEP-012", subj: "Routing collision between chilled water pipe and structural drop beam at Axis 7", dwg: "MEP-CC-01", loc: "Basement Floor", date: "2026-10-28", status: "Resolved" }
+            ],
+            submittals: [
+                { id: 1, ref: "MAT-SUB-STR-012", desc: "High Yield Steel Reinforcement Bars Grade B500B", brand: "Emirates Steel (ESAB)", date: "2026-09-15", code: "Code A - Approved" },
+                { id: 2, ref: "MAT-SUB-CON-025", desc: "Ready Mix Concrete Grade C40/20 Waterproof", brand: "Unibeton Ready Mix", date: "2026-09-20", code: "Code A - Approved" },
+                { id: 3, ref: "MAT-SUB-MEP-008", desc: "Chilled Water Isolation Valves PN25", brand: "Victaulic / Crane", date: "2026-10-10", code: "Code B - Approved as Noted" }
+            ],
+            nocs: [
+                { id: 1, auth: "Sharjah Municipality", ref: "SHJ-MUNI-NOC-2026-88", desc: "Building Foundation & Piling Excavation NOC", issue: "2025-11-10", exp: "2026-11-10", status: "Active" },
+                { id: 2, auth: "Sharjah Civil Defense", ref: "SCD-APPR-2026-102", desc: "Fire Protection & Life Safety System Drawing Approval", issue: "2026-02-15", exp: "2027-02-15", status: "Active" },
+                { id: 3, auth: "SEWA (Electricity & Water)", ref: "SEWA-NOC-2026-441", desc: "Permanent Power & Substation Connection NOC", issue: "2026-03-01", exp: "2027-03-01", status: "Active" }
+            ]
+        };
+
+        window.onload = function() {
+            loadFromStorage();
+            renderAllTables();
+            initCharts();
+        };
+
+        function saveState() {
+            localStorage.setItem("sharjah_engineering_erp_2026", JSON.stringify(engData));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem("sharjah_engineering_erp_2026");
+            if (saved) {
+                try { engData = JSON.parse(saved); } catch(e) { console.error(e); }
+            }
+        }
+
+        function renderAllTables() {
+            renderDrawingsTable();
+            renderShopTable();
+            renderRFITable();
+            renderSubmittalTable();
+            renderNOCTable();
+            updateKPIs();
+        }
+
+        function renderDrawingsTable() {
+            const tbody = document.getElementById("drawings-table-body");
+            tbody.innerHTML = engData.drawings.map((d, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-mono font-bold text-blue-700">${d.number}</td>
+                    <td class="p-2 font-semibold">${d.disc}</td>
+                    <td class="p-2">${d.title}</td>
+                    <td class="p-2 font-bold text-indigo-700">
+                        <select onchange="updateDrawing(${idx}, 'rev', this.value)" class="border rounded px-1 py-0.5 text-xs font-bold text-blue-700 bg-blue-50">
+                            <option value="Rev A" ${d.rev==='Rev A'?'selected':''}>Rev A</option>
+                            <option value="Rev B" ${d.rev==='Rev B'?'selected':''}>Rev B</option>
+                            <option value="Rev 0" ${d.rev==='Rev 0'?'selected':''}>Rev 0</option>
+                            <option value="AFC" ${d.rev==='AFC'?'selected':''}>AFC</option>
+                            <option value="GFC" ${d.rev==='GFC'?'selected':''}>GFC</option>
+                            <option value="As-Built" ${d.rev==='As-Built'?'selected':''}>As-Built</option>
+                        </select>
+                    </td>
+                    <td class="p-2">
+                        <select onchange="updateDrawing(${idx}, 'status', this.value)" class="border rounded px-1.5 py-0.5 text-xs font-semibold ${d.status.includes('Approved') ? 'text-emerald-700 bg-emerald-50' : 'text-amber-700 bg-amber-50'}">
+                            <option value="Approved (AFC/GFC)" ${d.status.includes('Approved')?'selected':''}>Approved (AFC/GFC)</option>
+                            <option value="Under Review (S2)" ${d.status.includes('Review')?'selected':''}>Under Review (S2)</option>
+                            <option value="Revision Required" ${d.status.includes('Revision')?'selected':''}>Revision Required</option>
+                            <option value="Superseded" ${d.status.includes('Superseded')?'selected':''}>Superseded</option>
+                        </select>
+                    </td>
+                    <td class="p-2 font-mono">${d.ref}</td>
+                    <td class="p-2 text-slate-500">${d.date}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteDrawing(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openNewDrawingModal() { document.getElementById("modalDrawing").classList.remove("hidden"); }
+        function saveDrawingModal() {
+            const number = document.getElementById("m-dwg-no").value || "A-NEW-01";
+            const disc = document.getElementById("m-dwg-disc").value;
+            const title = document.getElementById("m-dwg-title").value || "New Drawing Package";
+            const rev = document.getElementById("m-dwg-rev").value;
+            const status = document.getElementById("m-dwg-status").value;
+            const ref = document.getElementById("m-dwg-ref").value || "CECC-REF-01";
+            const date = document.getElementById("m-dwg-date").value || new Date().toISOString().split('T')[0];
+
+            engData.drawings.push({ id: Date.now(), number, disc, title, rev, status, ref, date });
+            saveState();
+            closeModal('modalDrawing');
+            renderAllTables();
+        }
+
+        function updateDrawing(idx, field, val) {
+            engData.drawings[idx][field] = val;
+            saveState();
+            updateKPIs();
+        }
+
+        function deleteDrawing(idx) {
+            engData.drawings.splice(idx, 1);
+            saveState();
+            renderAllTables();
+        }
+
+        function renderShopTable() {
+            const tbody = document.getElementById("shop-table-body");
+            tbody.innerHTML = engData.shopDrawings.map((s, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-mono font-bold text-blue-700">${s.code}</td>
+                    <td class="p-2 font-semibold">${s.elem}</td>
+                    <td class="p-2 font-mono">${s.bbs}</td>
+                    <td class="p-2">${s.prep}</td>
+                    <td class="p-2 font-semibold text-slate-700">${s.rev}</td>
+                    <td class="p-2 font-bold text-emerald-700">${s.appr}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteShop(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openShopModal() { document.getElementById("modalShop").classList.remove("hidden"); }
+        function saveShopModal() {
+            const code = document.getElementById("m-shop-code").value || "SD-01";
+            const elem = document.getElementById("m-shop-elem").value || "Structural Element";
+            const bbs = document.getElementById("m-shop-bbs").value || "BBS-01";
+            const prep = document.getElementById("m-shop-prep").value || "Technical Team";
+            const rev = document.getElementById("m-shop-rev").value;
+            const appr = document.getElementById("m-shop-appr").value;
+
+            engData.shopDrawings.push({ id: Date.now(), code, elem, bbs, prep, rev, appr });
+            saveState();
+            closeModal('modalShop');
+            renderShopTable();
+        }
+
+        function deleteShop(idx) {
+            engData.shopDrawings.splice(idx, 1);
+            saveState();
+            renderShopTable();
+        }
+
+        function renderRFITable() {
+            const tbody = document.getElementById("rfi-table-body");
+            tbody.innerHTML = engData.rfis.map((r, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-mono font-bold text-blue-700">${r.no}</td>
+                    <td class="p-2 font-semibold">${r.subj}</td>
+                    <td class="p-2 font-mono">${r.dwg}</td>
+                    <td class="p-2">${r.loc}</td>
+                    <td class="p-2 text-slate-600">${r.date}</td>
+                    <td class="p-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.status === 'Open' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${r.status}</span>
+                    </td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteRFI(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openRFIModal() { document.getElementById("modalRFI").classList.remove("hidden"); }
+        function saveRFIModal() {
+            const no = document.getElementById("m-rfi-no").value || "RFI-01";
+            const dwg = document.getElementById("m-rfi-dwg").value || "A-01";
+            const subj = document.getElementById("m-rfi-subj").value || "Technical Query";
+            const loc = document.getElementById("m-rfi-loc").value || "General";
+            const date = document.getElementById("m-rfi-date").value || new Date().toISOString().split('T')[0];
+
+            engData.rfis.push({ id: Date.now(), no, subj, dwg, loc, date, status: "Open" });
+            saveState();
+            closeModal('modalRFI');
+            renderRFITable();
+            updateKPIs();
+        }
+
+        function deleteRFI(idx) {
+            engData.rfis.splice(idx, 1);
+            saveState();
+            renderRFITable();
+            updateKPIs();
+        }
+
+        function renderSubmittalTable() {
+            const tbody = document.getElementById("submittal-table-body");
+            tbody.innerHTML = engData.submittals.map((s, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-mono font-bold text-blue-700">${s.ref}</td>
+                    <td class="p-2 font-semibold">${s.desc}</td>
+                    <td class="p-2">${s.brand}</td>
+                    <td class="p-2 text-slate-500">${s.date}</td>
+                    <td class="p-2 font-bold text-emerald-700">${s.code}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteSubmittal(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openSubmittalModal() { document.getElementById("modalSubmittal").classList.remove("hidden"); }
+        function saveSubmittalModal() {
+            const ref = document.getElementById("m-sub-ref").value || "MAT-01";
+            const brand = document.getElementById("m-sub-brand").value || "Supplier";
+            const desc = document.getElementById("m-sub-desc").value || "Material";
+            const date = document.getElementById("m-sub-date").value || new Date().toISOString().split('T')[0];
+            const code = document.getElementById("m-sub-code").value;
+
+            engData.submittals.push({ id: Date.now(), ref, desc, brand, date, code });
+            saveState();
+            closeModal('modalSubmittal');
+            renderSubmittalTable();
+            updateKPIs();
+        }
+
+        function deleteSubmittal(idx) {
+            engData.submittals.splice(idx, 1);
+            saveState();
+            renderSubmittalTable();
+            updateKPIs();
+        }
+
+        function renderNOCTable() {
+            const tbody = document.getElementById("noc-table-body");
+            tbody.innerHTML = engData.nocs.map((n, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-bold text-slate-900">${n.auth}</td>
+                    <td class="p-2 font-semibold">${n.desc}</td>
+                    <td class="p-2 font-mono">${n.ref}</td>
+                    <td class="p-2 text-slate-500">${n.issue}</td>
+                    <td class="p-2 font-bold text-rose-600">${n.exp}</td>
+                    <td class="p-2"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">${n.status}</span></td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteNOC(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openNocModal() { document.getElementById("modalNOC").classList.remove("hidden"); }
+        function saveNOCModal() {
+            const auth = document.getElementById("m-noc-auth").value;
+            const ref = document.getElementById("m-noc-ref").value || "NOC-01";
+            const desc = document.getElementById("m-noc-desc").value || "Permit";
+            const issue = document.getElementById("m-noc-issue").value || "2026-01-01";
+            const exp = document.getElementById("m-noc-exp").value || "2027-01-01";
+
+            engData.nocs.push({ id: Date.now(), auth, ref, desc, issue, exp, status: "Active" });
+            saveState();
+            closeModal('modalNOC');
+            renderNOCTable();
+        }
+
+        function deleteNOC(idx) {
+            engData.nocs.splice(idx, 1);
+            saveState();
+            renderNOCTable();
+        }
+
+        function updateKPIs() {
+            const total = engData.drawings.length;
+            const afc = engData.drawings.filter(d => d.status.includes('Approved')).length;
+            const pending = engData.drawings.filter(d => d.status.includes('Review')).length;
+            const openRfi = engData.rfis.filter(r => r.status === 'Open').length;
+            const pendSubs = engData.submittals.filter(s => s.code.includes('Pending')).length;
+
+            document.getElementById("kpi-total-dwgs").innerText = total;
+            document.getElementById("kpi-afc-dwgs").innerText = afc;
+            document.getElementById("kpi-pending-dwgs").innerText = pending;
+            document.getElementById("kpi-open-rfis").innerText = openRfi;
+            document.getElementById("kpi-pend-subs").innerText = pendSubs;
+        }
+
+        let discChart = null;
+        let statusChart = null;
+
+        function initCharts() {
+            const ctx1 = document.getElementById('chart-discipline').getContext('2d');
+            discChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Architectural (A)', 'Structural (S)', 'Plumbing (P)', 'HVAC (M)', 'Electrical (E)', 'Fire Safety (F)', 'Landscape (L)', 'MEP Coord', 'Shop DWG'],
+                    datasets: [{
+                        label: 'Drawing Count',
+                        data: [2, 3, 1, 1, 1, 1, 1, 1, 1],
+                        backgroundColor: '#1d4ed8'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctx2 = document.getElementById('chart-status').getContext('2d');
+            statusChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Approved (AFC/GFC)', 'Under Review (S2)', 'Revision Required'],
+                    datasets: [{
+                        data: [8, 3, 1],
+                        backgroundColor: ['#059669', '#d97706', '#e11d48']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active-tab'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active-tab');
+        }
+
+        function switchProject(val) {
+            engData.project = val;
+            saveState();
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(engData, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", "Sharjah_Engineering_ERP_Backup.json");
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function importJSON(event) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    engData = JSON.parse(e.target.result);
+                    saveState();
+                    renderAllTables();
+                } catch(err) { alert("Invalid JSON file"); }
+            };
+            reader.readAsText(event.target.files[0]);
+        }
+
+        function exportDrawingsCSV() {
+            let csv = "Drawing Number,Discipline,Title,Revision,Status,Consultant Ref,Date\n";
+            engData.drawings.forEach(d => {
+                csv += `"${d.number}","${d.disc}","${d.title}","${d.rev}","${d.status}","${d.ref}","${d.date}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'Master_Drawing_Register.csv');
+            a.click();
+        }
+    </script>
+</body>
+</html>

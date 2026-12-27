@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharjah Site Operations & QA/QC ERP - UAE Construction Compliance Suite</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        shj: {
+                            900: '#0b132b',
+                            800: '#1c2541',
+                            700: '#3a506b',
+                            gold: '#d4af37',
+                            goldHover: '#b89628',
+                            teal: '#0d9488',
+                            blue: '#1d4ed8',
+                            rose: '#e11d48',
+                            emerald: '#059669',
+                            amber: '#d97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; font-size: 9pt; }
+            .printable-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+            .print-border { border: 1.5px solid #000 !important; }
+        }
+        .print-only { display: none; }
+        .active-tab {
+            border-bottom: 3px solid #0d9488;
+            color: #0d9488;
+            font-weight: 700;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .modal-bg {
+            background-color: rgba(11, 19, 43, 0.7);
+            backdrop-filter: blur(3px);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- TOP HEADER BAR -->
+    <header class="bg-shj-900 text-white shadow-md no-print border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-tr from-teal-600 to-shj-gold p-2.5 rounded-xl shadow-md text-white">
+                    <i class="fa-solid fa-building-columns text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base tracking-tight leading-tight flex items-center gap-2">
+                        Sharjah Construction Site Operations & QA/QC ERP
+                        <span class="bg-teal-900 text-teal-200 text-[10px] px-2.5 py-0.5 rounded-full font-semibold border border-teal-700">
+                            UAE Law & Baladiya Compliant
+                        </span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400">Sharjah Municipality • Civil Defense Safety • SEWA Electrical/Water • BS EN 12390 • Grade B500B Rebar Standards</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center space-x-2 text-xs">
+                <!-- Project Selector -->
+                <div class="bg-shj-800 px-2.5 py-1 rounded-lg border border-slate-700 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-city text-shj-gold text-xs"></i>
+                    <select id="projectSelect" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer text-xs" onchange="switchProject(this.value)">
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+
+                <button onclick="openNewProjectModal()" class="bg-shj-teal hover:bg-teal-700 text-white font-medium px-2.5 py-1.5 rounded-lg transition text-xs flex items-center gap-1 shadow">
+                    <i class="fa-solid fa-plus"></i> New Site
+                </button>
+
+                <!-- Data Backup / Import / Export -->
+                <div class="flex items-center space-x-1 border-l border-slate-700 pl-2">
+                    <button onclick="exportERPJSON()" title="Export ERP State JSON" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-1.5 rounded-lg text-xs transition">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                    <label title="Import ERP State JSON" class="bg-slate-800 hover:bg-slate-700 text-slate-300 p-1.5 rounded-lg text-xs cursor-pointer transition">
+                        <i class="fa-solid fa-upload"></i>
+                        <input type="file" id="importFileInput" class="hidden" accept=".json" onchange="importERPJSON(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="bg-white border-b border-slate-200 no-print sticky top-[53px] z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto space-x-6 text-xs custom-scrollbar">
+            <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap active-tab">
+                <i class="fa-solid fa-chart-line"></i> 1. Executive Legal Dashboard
+            </button>
+            <button onclick="switchTab('tab-checklists')" id="btn-tab-checklists" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap">
+                <i class="fa-solid fa-square-check"></i> 2. QA/QC Checklist Generator & Forms
+            </button>
+            <button onclick="switchTab('tab-drawings')" id="btn-tab-drawings" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap">
+                <i class="fa-solid fa-folder-tree"></i> 3. Master Drawing Register
+            </button>
+            <button onclick="switchTab('tab-rmc')" id="btn-tab-rmc" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap">
+                <i class="fa-solid fa-truck-droplet"></i> 4. RMC Concrete & Cube Test Register
+            </button>
+            <button onclick="switchTab('tab-steel')" id="btn-tab-steel" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap">
+                <i class="fa-solid fa-cubes-stacked"></i> 5. Steel Received & Tensile Tests
+            </button>
+            <button onclick="switchTab('tab-commercial')" id="btn-tab-commercial" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap">
+                <i class="fa-solid fa-file-invoice-dollar"></i> 6. Subcontractor IPC Bill Register
+            </button>
+            <button onclick="switchTab('tab-settings')" id="btn-tab-settings" class="nav-tab py-3 px-1 flex items-center gap-1.5 text-slate-600 hover:text-shj-teal whitespace-nowrap">
+                <i class="fa-solid fa-sliders"></i> 7. Sharjah Authorities Config
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-5 flex-grow w-full space-y-5">
+
+        <!-- TAB 1: EXECUTIVE DASHBOARD & REGIONAL LEGAL TRACKER -->
+        <section id="tab-dashboard" class="tab-content block space-y-5">
+            <!-- Authorities Status Banner -->
+            <div class="bg-gradient-to-r from-shj-900 to-shj-800 text-white p-4 rounded-xl shadow-sm border border-slate-700 flex flex-wrap justify-between items-center gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-shj-gold text-slate-900 font-extrabold text-[10px] px-2 py-0.5 rounded">REGIONAL LEGAL MATRIX</span>
+                        <h3 class="font-bold text-sm" id="dashProjectTitle">Aljada Residential Tower - Sharjah (PRJ-SHJ-2026-01)</h3>
+                    </div>
+                    <p class="text-xs text-slate-300">Sharjah Municipality Building Permit No: <span class="font-mono text-shj-gold font-bold">SHJ-MUN-2026-8812</span> | Consultant: CECC UAE</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="bg-emerald-900/80 border border-emerald-500 text-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i> Baladiya Permit Active
+                    </span>
+                    <span class="bg-emerald-900/80 border border-emerald-500 text-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-fire-extinguisher text-emerald-400"></i> SCD Civil Defense NOC
+                    </span>
+                    <span class="bg-teal-900/80 border border-teal-500 text-teal-200 px-2.5 py-1 rounded-lg flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-bolt text-teal-400"></i> SEWA Power Substation NOC
+                    </span>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">Active ITP Checks</span>
+                    <span id="kpi-active-itp" class="text-xl font-extrabold text-shj-900 block mt-0.5">24</span>
+                    <span class="text-[10px] text-emerald-600 font-medium block mt-0.5"><i class="fa-solid fa-check"></i> 100% Inspection Hold</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">Open Quality NCRs</span>
+                    <span id="kpi-open-ncrs" class="text-xl font-extrabold text-shj-rose block mt-0.5">1</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Corrective Action Active</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">28-Day Concrete Cubes</span>
+                    <span id="kpi-cubes-passed" class="text-xl font-extrabold text-shj-emerald block mt-0.5">98.5%</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">BS EN 12390 Compliant</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">Steel Rebar Received</span>
+                    <span id="kpi-steel-qty" class="text-xl font-extrabold text-shj-blue block mt-0.5">480 MT</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Grade B500B / BS 4449</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">Midday Break Log</span>
+                    <span class="text-xl font-extrabold text-shj-amber block mt-0.5">Compliant</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">MoHRE Summer Regulation</span>
+                </div>
+                <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200">
+                    <span class="text-[10px] text-slate-500 block font-semibold uppercase tracking-wider">IPC Billing Verified</span>
+                    <span id="kpi-ipc-val" class="text-xl font-extrabold text-slate-800 block mt-0.5">AED 2.45M</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Consultant Certified</span>
+                </div>
+            </div>
+
+            <!-- Charts & Analytics -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-shj-teal"></i> Inspection Test Plan (ITP) Status by Trade
+                        </h3>
+                        <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">Live Site Data</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="chart-itp-status"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-shj-gold"></i> Concrete Cube 28-Day Strength Distribution
+                        </h3>
+                        <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">BS EN Standard</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="chart-cubes-pie"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CHECKLIST GENERATOR & PRINTABLE FORMS -->
+        <section id="tab-checklists" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 printable-card">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b no-print">
+                    <div>
+                        <h2 class="text-base font-bold text-shj-900">2. UAE / Sharjah Trade-Specific QA/QC Checklist Generator</h2>
+                        <p class="text-xs text-slate-500">Auto-fill trade inspection templates strictly configured per Sharjah Municipality & BS specifications.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="autoFillCurrentChecklist()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles text-shj-gold"></i> Auto-Fill Details
+                        </button>
+                        <button onclick="window.print()" class="bg-shj-teal hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-print"></i> Print Official Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Checklist Configurator Header (No Print) -->
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-5 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs no-print">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Select Sharjah Trade Inspection Type</label>
+                        <select id="chk-trade-select" class="w-full border rounded-lg p-2 font-bold bg-white text-shj-900" onchange="loadChecklistTemplate()">
+                            <option value="reinforcement">Reinforcement Steel Works (Grade B500B / BS 4449)</option>
+                            <option value="formwork">Formwork & Shuttering (BS 5975 / Sharjah Safety Code)</option>
+                            <option value="pourcard">Concrete Pour Card (M20-M60 Mix / Temp & Slump Control)</option>
+                            <option value="excavation">Foundation & Excavation / Shoring Work (Sharjah Geotechnical)</option>
+                            <option value="crane">Tower Crane & Mobile Crane Lift Plan (Sharjah Safety NOC)</option>
+                            <option value="blockwork">Blockwork & Partitioning (MoHRE / Sharjah Thermal Insulation)</option>
+                            <option value="plaster">External & Internal Plastering Works</option>
+                            <option value="waterproofing">Waterproofing & Sunk Slab Testing (24-48 hr Ponding Test)</option>
+                            <option value="plumbing">Plumbing & Drainage (SEWA / Sharjah Municipality Standards)</option>
+                            <option value="firefighting">Fire Fighting & Wet Riser Systems (Sharjah Civil Defense)</option>
+                            <option value="mep_coordination">MEP Sleeve & Ceiling Coordination Layouts</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Inspection Report Ref No.</label>
+                        <input type="text" id="chk-rep-no" class="w-full border rounded-lg p-2 font-mono font-bold bg-white" value="WIR-SHJ-2026-088">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Location of Work / Zone</label>
+                        <input type="text" id="chk-location" class="w-full border rounded-lg p-2 font-semibold bg-white" value="Level 12 - Core Wall & Slab Pour 2">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Inspection Date</label>
+                        <input type="date" id="chk-date" class="w-full border rounded-lg p-2 font-semibold bg-white">
+                    </div>
+                </div>
+
+                <!-- OFFICIAL PRINTABLE UAE / SHARJAH REPORT SHEET -->
+                <div class="print-border border-2 border-slate-900 p-5 rounded-xl space-y-4 text-xs">
+                    <!-- Report Print Header -->
+                    <div class="flex justify-between items-center border-b-2 border-slate-900 pb-3">
+                        <div class="space-y-1">
+                            <h2 class="text-base font-extrabold uppercase text-slate-900 tracking-tight" id="report-main-title">CONSTRUCTION INSPECTION REPORT - REINFORCEMENT STEEL</h2>
+                            <p class="text-[11px] font-semibold text-slate-700">Sharjah Municipality Building Permit: <span class="font-mono text-slate-900" id="print-baladiya-ref">SHJ-MUN-2026-8812</span></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="border-2 border-slate-900 font-bold px-2.5 py-1 text-[11px] uppercase tracking-wider inline-block">FORM NO: QAQC-SHJ-04</span>
+                            <p class="text-[10px] text-slate-500 mt-1">ISO 9001:2015 Compliant</p>
+                        </div>
+                    </div>
+
+                    <!-- Metadata Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-300 font-medium text-slate-800">
+                        <div><strong>Project:</strong> <span id="lbl-proj-name">Aljada Residential Tower</span></div>
+                        <div><strong>Contractor:</strong> <span id="lbl-contractor">Meluha Construction LLC</span></div>
+                        <div><strong>Consultant:</strong> <span id="lbl-consultant">CECC Engineering Consultants</span></div>
+                        <div><strong>Report Ref:</strong> <span class="font-mono font-bold" id="lbl-rep-no">WIR-SHJ-2026-088</span></div>
+                        <div><strong>Location:</strong> <span id="lbl-location">Level 12 Core Wall</span></div>
+                        <div><strong>Drawing Ref:</strong> <input type="text" id="chk-dwg-ref" class="border-b border-dashed border-slate-600 bg-transparent outline-none font-mono font-bold w-32 text-xs" value="DWG-SHJ-STR-L12-04"></div>
+                        <div><strong>Date & Time:</strong> <span id="lbl-date-str">2026-10-30</span></div>
+                        <div><strong>Weather / Temp:</strong> <input type="text" id="chk-temp-str" class="border-b border-dashed border-slate-600 bg-transparent outline-none font-bold w-28 text-xs" value="Sunny / 28°C"></div>
+                    </div>
+
+                    <!-- Dynamic Checklist Inspection Items Table -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold uppercase text-[11px] tracking-wider text-slate-800">Inspection Criteria & Verification Checklist</h4>
+                            <button onclick="addCustomChecklistItem()" class="no-print bg-slate-800 text-white text-[10px] font-bold px-2.5 py-1 rounded shadow">
+                                <i class="fa-solid fa-plus"></i> Add Item Row
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs border-collapse border border-slate-300">
+                                <thead class="bg-slate-800 text-white">
+                                    <tr>
+                                        <th class="p-2 border border-slate-400 w-10 text-center">#</th>
+                                        <th class="p-2 border border-slate-400">Quality Inspection Clause & Standard Specification Requirement</th>
+                                        <th class="p-2 border border-slate-400 w-32 text-center">Verification Status</th>
+                                        <th class="p-2 border border-slate-400 w-48">Observations / Remarks</th>
+                                        <th class="p-2 border border-slate-400 w-8 text-center no-print">Del</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="checklist-tbody" class="divide-y divide-slate-300 bg-white">
+                                    <!-- Dynamic Checklist Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Remarks & Corrections Area -->
+                    <div class="space-y-1">
+                        <label class="font-bold uppercase text-[10px] tracking-wider text-slate-800">Consultant / QAQC Engineer Overall Comments & Recommendations</label>
+                        <textarea id="chk-overall-comments" rows="2" class="w-full border border-slate-400 p-2 text-xs rounded outline-none font-medium" placeholder="Work inspected as per approved IFC drawings and Sharjah Municipality specifications. Permitted to proceed with next activity."></textarea>
+                    </div>
+
+                    <!-- Official Quadruple Signature Panel -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t-2 border-slate-900 text-center text-xs">
+                        <div class="border border-slate-300 p-2.5 rounded-lg bg-slate-50 space-y-3">
+                            <span class="font-bold block uppercase text-[10px] text-slate-700">Contractor QA/QC Eng.</span>
+                            <input type="text" class="w-full border-b border-slate-400 text-center font-bold text-slate-900 bg-transparent outline-none" value="Eng. Rajesh Kumar">
+                            <span class="text-[9px] text-slate-500 block">Sign & Stamp</span>
+                        </div>
+                        <div class="border border-slate-300 p-2.5 rounded-lg bg-slate-50 space-y-3">
+                            <span class="font-bold block uppercase text-[10px] text-slate-700">Project Manager</span>
+                            <input type="text" class="w-full border-b border-slate-400 text-center font-bold text-slate-900 bg-transparent outline-none" value="Eng. Ahmad Al-Mansoori">
+                            <span class="text-[9px] text-slate-500 block">Sign & Stamp</span>
+                        </div>
+                        <div class="border border-slate-300 p-2.5 rounded-lg bg-slate-50 space-y-3">
+                            <span class="font-bold block uppercase text-[10px] text-slate-700">Consultant Resident Eng.</span>
+                            <input type="text" class="w-full border-b border-slate-400 text-center font-bold text-slate-900 bg-transparent outline-none" value="Eng. Tariq CECC">
+                            <span class="text-[9px] text-slate-500 block">Sign & Stamp</span>
+                        </div>
+                        <div class="border border-slate-300 p-2.5 rounded-lg bg-slate-50 space-y-3">
+                            <span class="font-bold block uppercase text-[10px] text-slate-700">Sharjah Municipality / Auth.</span>
+                            <input type="text" class="w-full border-b border-slate-400 text-center font-bold text-slate-900 bg-transparent outline-none" value="Verified / Approved">
+                            <span class="text-[9px] text-slate-500 block">Third-Party Signoff</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: MASTER DRAWING REGISTER -->
+        <section id="tab-drawings" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-2 border-b">
+                    <div>
+                        <h2 class="text-base font-bold text-shj-900">3. Master Drawing Register & Revision Control</h2>
+                        <p class="text-xs text-slate-500">Track architectural, structural, and MEP shop drawings with Sharjah Municipality approval statuses.</p>
+                    </div>
+                    <button onclick="openDrawingModal()" class="bg-shj-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add Drawing / Revision
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">Drawing ID</th>
+                                <th class="p-2.5">Discipline</th>
+                                <th class="p-2.5">Drawing Title</th>
+                                <th class="p-2.5">Revision</th>
+                                <th class="p-2.5">Consultant Status</th>
+                                <th class="p-2.5">Sharjah Baladiya NOC</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="drawing-table-tbody" class="divide-y divide-slate-200">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: RMC CONCRETE SUPPLY & CUBE TEST REGISTER -->
+        <section id="tab-rmc" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-6">
+                <!-- Section 1: RMC Supply Delivery Register -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-3 pb-2 border-b">
+                        <div>
+                            <h3 class="font-bold text-sm text-shj-900 flex items-center gap-2">
+                                <i class="fa-solid fa-truck-droplet text-shj-blue"></i> Ready-Mix Concrete (RMC) Delivery & Slump Control Register
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Includes arrival temperature logging (&lt;32°C UAE hot weather rule) & slump tests.</p>
+                        </div>
+                        <button onclick="openRMCModal()" class="bg-shj-blue hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Log RMC Delivery
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-800 text-white font-semibold">
+                                <tr>
+                                    <th class="p-2">Date / Time</th>
+                                    <th class="p-2">Batching Plant</th>
+                                    <th class="p-2">Challan No.</th>
+                                    <th class="p-2">Truck No.</th>
+                                    <th class="p-2">Grade</th>
+                                    <th class="p-2">Pour Location</th>
+                                    <th class="p-2">Qty (m³)</th>
+                                    <th class="p-2">Temp (°C)</th>
+                                    <th class="p-2">Slump (mm)</th>
+                                    <th class="p-2 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rmc-table-tbody" class="divide-y divide-slate-200">
+                                <!-- Dynamic RMC Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Section 2: Concrete Cube Test Register -->
+                <div class="space-y-3 pt-4 border-t">
+                    <div class="flex flex-wrap justify-between items-center gap-3 pb-2 border-b">
+                        <div>
+                            <h3 class="font-bold text-sm text-shj-900 flex items-center gap-2">
+                                <i class="fa-solid fa-cube text-shj-teal"></i> Concrete Cube Strength Test Register (BS EN 12390)
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Track 7-day and 28-day third-party accredited laboratory compressive strengths.</p>
+                        </div>
+                        <button onclick="openCubeModal()" class="bg-shj-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> Log Cube Test
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-800 text-white font-semibold">
+                                <tr>
+                                    <th class="p-2">Casting Date</th>
+                                    <th class="p-2">Cube ID Ref</th>
+                                    <th class="p-2">Pour Element</th>
+                                    <th class="p-2">Grade</th>
+                                    <th class="p-2">Accredited Lab</th>
+                                    <th class="p-2">Age</th>
+                                    <th class="p-2">Crushing Load (kN)</th>
+                                    <th class="p-2">Strength (N/mm²)</th>
+                                    <th class="p-2">Pass / Fail</th>
+                                    <th class="p-2 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cube-table-tbody" class="divide-y divide-slate-200">
+                                <!-- Dynamic Cube Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: STEEL RECEIVED & TENSILE TESTS -->
+        <section id="tab-steel" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-2 border-b">
+                    <div>
+                        <h2 class="text-base font-bold text-shj-900">5. Steel Rebar Received & Tensile/Bend Test Register</h2>
+                        <p class="text-xs text-slate-500">Verify High-Yield Steel Rebar (Grade B500B / BS 4449) shipments, mill certificates, and third-party laboratory tensile tests.</p>
+                    </div>
+                    <button onclick="openSteelModal()" class="bg-shj-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Log Steel Shipment
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">Date Received</th>
+                                <th class="p-2.5">Challan Ref</th>
+                                <th class="p-2.5">Manufacturer / Brand</th>
+                                <th class="p-2.5">Grade</th>
+                                <th class="p-2.5">Diameter Range</th>
+                                <th class="p-2.5">Weight (MT)</th>
+                                <th class="p-2.5">Mill Cert</th>
+                                <th class="p-2.5">3rd Party Test</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="steel-table-tbody" class="divide-y divide-slate-200">
+                            <!-- Dynamic Steel Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: SUBCONTRACTOR IPC BILL REGISTER -->
+        <section id="tab-commercial" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-2 border-b">
+                    <div>
+                        <h2 class="text-base font-bold text-shj-900">6. Subcontractor Work Payment Certificates (IPC) Register</h2>
+                        <p class="text-xs text-slate-500">Cross-reference completed site quantities with QA/QC accepted inspection passes prior to commercial handover.</p>
+                    </div>
+                    <button onclick="openBillModal()" class="bg-shj-teal hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-lg shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Create Subcontractor IPC
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-800 text-white font-semibold">
+                            <tr>
+                                <th class="p-2.5">IPC Ref #</th>
+                                <th class="p-2.5">Subcontractor</th>
+                                <th class="p-2.5">Work Trade Scope</th>
+                                <th class="p-2.5">Location / Zone</th>
+                                <th class="p-2.5">Claimed Amount</th>
+                                <th class="p-2.5">QA/QC Clearance</th>
+                                <th class="p-2.5">Certified Amount</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bill-table-tbody" class="divide-y divide-slate-200">
+                            <!-- Dynamic Bill Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: SHARJAH AUTHORITIES CONFIG & PROJECT SETTINGS -->
+        <section id="tab-settings" class="tab-content hidden space-y-5">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 space-y-5">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <div>
+                        <h2 class="text-base font-bold text-shj-900">7. UAE / Sharjah Project Settings & Local Authority Config</h2>
+                        <p class="text-xs text-slate-500">Configure AED currency, metric units, working shifts, and authority approval registers.</p>
+                    </div>
+                    <span class="bg-teal-100 text-teal-800 text-xs px-3 py-1 rounded-full font-bold border border-teal-300">Sharjah Municipality Framework Active</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Project Active Name</label>
+                        <input type="text" id="cfg-proj-name" class="w-full border rounded-lg p-2 font-bold text-slate-900" value="Aljada Residential Tower - Block C">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Sharjah Baladiya Permit #</label>
+                        <input type="text" id="cfg-mun-ref" class="w-full border rounded-lg p-2 font-mono font-bold" value="SHJ-MUN-2026-8812">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Main Contractor Name</label>
+                        <input type="text" id="cfg-contractor" class="w-full border rounded-lg p-2 font-semibold" value="Meluha Construction LLC">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Supervising Consultant</label>
+                        <input type="text" id="cfg-consultant" class="w-full border rounded-lg p-2 font-semibold" value="CECC Engineering Consultants">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Project Currency</label>
+                        <input type="text" id="cfg-currency" class="w-full border rounded-lg p-2 font-bold bg-slate-100" value="AED (United Arab Emirates Dirham)" readonly>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Measurement System</label>
+                        <input type="text" id="cfg-units" class="w-full border rounded-lg p-2 font-bold bg-slate-100" value="Metric (m, m², m³, MT, N/mm²)" readonly>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t flex justify-end">
+                    <button onclick="saveProjectConfig()" class="bg-shj-teal hover:bg-teal-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow">
+                        Save Project Settings
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DIALOGS -->
+    <!-- Modal: New Project -->
+    <div id="modalNewProject" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm text-slate-800">Add New Sharjah Construction Site</h3>
+                <button onclick="closeModal('modalNewProject')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Project Name</label>
+                    <input type="text" id="m-proj-name" class="w-full border rounded-lg p-2" placeholder="Sharjah Cultural City Complex">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Sharjah Municipality Permit No.</label>
+                    <input type="text" id="m-proj-mun" class="w-full border rounded-lg p-2 font-mono" placeholder="SHJ-MUN-2026-9900">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalNewProject')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                <button onclick="saveNewProjectModal()" class="px-3 py-1.5 bg-shj-teal text-white rounded-lg font-semibold">Create Site</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Drawing -->
+    <div id="modalDrawing" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm text-slate-800">Add Shop Drawing Record</h3>
+                <button onclick="closeModal('modalDrawing')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Drawing ID / Ref</label>
+                    <input type="text" id="m-dwg-id" class="w-full border rounded-lg p-2 font-mono" placeholder="DWG-SHJ-STR-L12-05">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Discipline</label>
+                    <select id="m-dwg-disc" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="Structural">Structural</option>
+                        <option value="Architectural">Architectural</option>
+                        <option value="MEP Plumbing">MEP Plumbing</option>
+                        <option value="MEP Electrical">MEP Electrical</option>
+                        <option value="Fire Safety">Fire Safety</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <label class="block font-semibold text-slate-600 mb-1">Drawing Title</label>
+                    <input type="text" id="m-dwg-title" class="w-full border rounded-lg p-2" placeholder="Level 12 Core Wall Rebar Details">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Revision</label>
+                    <input type="text" id="m-dwg-rev" class="w-full border rounded-lg p-2 font-mono" placeholder="REV B">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Consultant Status</label>
+                    <select id="m-dwg-status" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="Approved (IFC)">Approved (IFC)</option>
+                        <option value="Approved as Noted">Approved as Noted</option>
+                        <option value="Under Review">Under Review</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalDrawing')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                <button onclick="saveDrawingModal()" class="px-3 py-1.5 bg-shj-teal text-white rounded-lg font-semibold">Save Drawing</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: RMC Delivery -->
+    <div id="modalRMC" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm text-slate-800">Log RMC Delivery Challan</h3>
+                <button onclick="closeModal('modalRMC')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Batching Plant Vendor</label>
+                    <input type="text" id="m-rmc-plant" class="w-full border rounded-lg p-2" placeholder="Unimix Sharjah / Readymix">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Delivery Challan No.</label>
+                    <input type="text" id="m-rmc-challan" class="w-full border rounded-lg p-2 font-mono" placeholder="CH-SHJ-8812">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Truck Transit Mixer No.</label>
+                    <input type="text" id="m-rmc-truck" class="w-full border rounded-lg p-2" placeholder="SHJ 45120">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Concrete Grade</label>
+                    <input type="text" id="m-rmc-grade" class="w-full border rounded-lg p-2 font-bold" placeholder="C50/60 OPC">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Pour Location</label>
+                    <input type="text" id="m-rmc-loc" class="w-full border rounded-lg p-2" placeholder="Level 12 Core Wall">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Volume (m³)</label>
+                    <input type="number" id="m-rmc-qty" class="w-full border rounded-lg p-2 font-bold" placeholder="10">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Arrival Temp (°C)</label>
+                    <input type="number" id="m-rmc-temp" class="w-full border rounded-lg p-2 font-bold" placeholder="28">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Slump Test (mm)</label>
+                    <input type="number" id="m-rmc-slump" class="w-full border rounded-lg p-2 font-bold" placeholder="175">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalRMC')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                <button onclick="saveRMCModal()" class="px-3 py-1.5 bg-shj-blue text-white rounded-lg font-semibold">Log Delivery</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Cube Test -->
+    <div id="modalCube" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm text-slate-800">Log Concrete Cube Test Result</h3>
+                <button onclick="closeModal('modalCube')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Cube ID Ref</label>
+                    <input type="text" id="m-cube-id" class="w-full border rounded-lg p-2 font-mono" placeholder="CUBE-L12-001">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Pour Element</label>
+                    <input type="text" id="m-cube-elem" class="w-full border rounded-lg p-2" placeholder="Level 12 Core Wall">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Mix Grade</label>
+                    <input type="text" id="m-cube-grade" class="w-full border rounded-lg p-2 font-bold" placeholder="C50/60">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Accredited Laboratory</label>
+                    <input type="text" id="m-cube-lab" class="w-full border rounded-lg p-2" placeholder="Al Futtaim Element Lab Sharjah">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Testing Age</label>
+                    <select id="m-cube-age" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="28-Day">28-Day Final</option>
+                        <option value="7-Day">7-Day Early</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Strength Achieved (N/mm²)</label>
+                    <input type="number" step="0.1" id="m-cube-str" class="w-full border rounded-lg p-2 font-extrabold text-emerald-700" placeholder="58.5">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalCube')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                <button onclick="saveCubeModal()" class="px-3 py-1.5 bg-shj-teal text-white rounded-lg font-semibold">Save Test Result</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Steel -->
+    <div id="modalSteel" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm text-slate-800">Log Steel Rebar Shipment</h3>
+                <button onclick="closeModal('modalSteel')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Delivery Challan</label>
+                    <input type="text" id="m-steel-challan" class="w-full border rounded-lg p-2 font-mono" placeholder="STL-SHJ-9012">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Manufacturer / Brand</label>
+                    <input type="text" id="m-steel-brand" class="w-full border rounded-lg p-2 font-bold" placeholder="Emirates Steel Arkan">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Grade</label>
+                    <input type="text" id="m-steel-grade" class="w-full border rounded-lg p-2 font-bold" value="Grade B500B (BS 4449)">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Diameter Range</label>
+                    <input type="text" id="m-steel-dia" class="w-full border rounded-lg p-2" placeholder="T12, T16, T25, T32">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Weight (MT)</label>
+                    <input type="number" id="m-steel-wt" class="w-full border rounded-lg p-2 font-bold" placeholder="45">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">3rd Party Tensile Test</label>
+                    <select id="m-steel-test" class="w-full border rounded-lg p-2 font-semibold">
+                        <option value="Passed / Certified">Passed / Certified</option>
+                        <option value="Pending Lab Test">Pending Lab Test</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalSteel')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                <button onclick="saveSteelModal()" class="px-3 py-1.5 bg-shj-teal text-white rounded-lg font-semibold">Log Steel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Bill / IPC -->
+    <div id="modalBill" class="fixed inset-0 modal-bg flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4 text-xs">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="font-bold text-sm text-slate-800">Create Subcontractor IPC Payment Record</h3>
+                <button onclick="closeModal('modalBill')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">IPC Certificate Ref #</label>
+                    <input type="text" id="m-bill-ipc" class="w-full border rounded-lg p-2 font-mono" placeholder="IPC-SHJ-SUB-005">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Subcontractor Name</label>
+                    <input type="text" id="m-bill-sub" class="w-full border rounded-lg p-2 font-bold" placeholder="Sharjah Rebar Steel Fixing LLC">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Trade Scope</label>
+                    <input type="text" id="m-bill-scope" class="w-full border rounded-lg p-2" placeholder="Rebar Cutting & Fixing">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Location / Zone</label>
+                    <input type="text" id="m-bill-loc" class="w-full border rounded-lg p-2" placeholder="Level 10-12 Structural Core">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Claimed Amount (AED)</label>
+                    <input type="number" id="m-bill-claim" class="w-full border rounded-lg p-2 font-bold" placeholder="125000">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Certified Amount (AED)</label>
+                    <input type="number" id="m-bill-cert" class="w-full border rounded-lg p-2 font-extrabold text-emerald-700" placeholder="118000">
+                </div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t">
+                <button onclick="closeModal('modalBill')" class="px-3 py-1.5 bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+                <button onclick="saveBillModal()" class="px-3 py-1.5 bg-shj-teal text-white rounded-lg font-semibold">Save IPC Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT STATE ENGINE -->
+    <script>
+        // Trade Checklist Templates strictly adhering to UAE / Sharjah Specifications
+        const tradeChecklists = {
+            reinforcement: {
+                title: "CONSTRUCTION INSPECTION REPORT - REINFORCEMENT STEEL (BS 4449)",
+                formNo: "QAQC-SHJ-01",
+                items: [
+                    { desc: "Rebar Grade verified against specs (High-Yield Deformed Steel Grade B500B / BS 4449).", status: "OK", remarks: "Mill cert verified" },
+                    { desc: "Rebar bar diameter, layout, pitch, and spacing match approved IFC drawing details.", status: "OK", remarks: "Compliant" },
+                    { desc: "Adequate concrete cover spacers (heavy-duty concrete blocks) placed as specified.", status: "OK", remarks: "50mm cover verified" },
+                    { desc: "Lap lengths and lap locations comply with structural code requirements (65d minimum).", status: "OK", remarks: "Staggered laps" },
+                    { desc: "Rebar tying wire firmly tied; thread-capped coupler connections properly torque-checked.", status: "OK", remarks: "Couplers torque checked" },
+                    { desc: "Cleanliness of rebar: Free from loose rust, oil, grease, paint, or hardened laitance.", status: "OK", remarks: "Air-blown clean" },
+                    { desc: "Embedded items, starter bars, and MEP sleeve penetrations tied securely prior to pour.", status: "OK", remarks: "Sleeves verified" }
+                ]
+            },
+            formwork: {
+                title: "CONSTRUCTION INSPECTION REPORT - FORMWORK & SHUTTERING (BS 5975)",
+                formNo: "QAQC-SHJ-02",
+                items: [
+                    { desc: "Formwork dimensions, line, plumb, level, and squareness checked from survey bench marks.", status: "OK", remarks: "Total Station verified" },
+                    { desc: "Rigidity and adequacy of shoring props, cup-lock bracing, and tie-rods to withstand wet concrete pressure.", status: "OK", remarks: "Props locked" },
+                    { desc: "Plywood condition clean, coated with approved non-staining release mould oil.", status: "OK", remarks: "Release agent applied" },
+                    { desc: "Formwork joints sealed with foam tape to prevent grout leakage during vibration.", status: "OK", remarks: "Fully sealed" },
+                    { desc: "Clean-out pockets provided at core wall base and debris thoroughly removed.", status: "OK", remarks: "Inspected" }
+                ]
+            },
+            pourcard: {
+                title: "CONCRETE POUR CARD & CASTING PERMIT (BS EN 12390 / UAE TEMP CODE)",
+                formNo: "QAQC-SHJ-03",
+                items: [
+                    { desc: "Approved Formwork and Reinforcement WIR sign-offs completed by Consultant.", status: "OK", remarks: "WIR approved" },
+                    { desc: "Batching plant mix design C50/60 approved; transit mixer delivery interval planned.", status: "OK", remarks: "Mix C50/60" },
+                    { desc: "Fresh concrete arrival temperature strictly controlled below 32°C (UAE Hot Weather Rule).", status: "OK", remarks: "Ice water used at plant" },
+                    { desc: "Slump test within specified range (150-180mm flowable mix for congested core walls).", status: "OK", remarks: "Slump 170mm" },
+                    { desc: "Cube sampling prepared per BS EN 12390 (Min 6 cubes cast per 50m³ or pour fraction).", status: "OK", remarks: "6 Cubes taken" },
+                    { desc: "Vibrators (primary and standby) available; curing water tanks/hessian cloth ready.", status: "OK", remarks: "3 Poker vibrators on site" }
+                ]
+            },
+            excavation: {
+                title: "FOUNDATION EXCAVATION & SHORING INSPECTION REPORT (SHJ BALADIYA)",
+                formNo: "QAQC-SHJ-04",
+                items: [
+                    { desc: "Sharjah Municipality excavation & trial pit NOC verified with existing utility maps.", status: "OK", remarks: "Baladiya NOC Active" },
+                    { desc: "Shoring pile wall deflection sensors and anchors tension-tested per geotechnical report.", status: "OK", remarks: "Deflection < 3mm" },
+                    { desc: "Soil bearing capacity verified by third-party geotechnical engineer prior to raft blinding.", status: "OK", remarks: "Bearing 250 kPa" },
+                    { desc: "Safety perimeter fencing and warning lighting installed around deep excavation.", status: "OK", remarks: "HSE clear" }
+                ]
+            },
+            crane: {
+                title: "TOWER CRANE & MOBILE LIFTING EQUIPMENT SAFETY CLEARANCE (SCD NOC)",
+                formNo: "QAQC-SHJ-05",
+                items: [
+                    { desc: "Sharjah Civil Defense / Municipality tower crane foundation structural calculation approved.", status: "OK", remarks: "Approved" },
+                    { desc: "Third-party crane load test certification and operator licensed by UAE Authorities.", status: "OK", remarks: "Valid certificate" },
+                    { desc: "Air-rights over-sailing agreement secured for adjacent plot boundaries.", status: "OK", remarks: "Agreements signed" }
+                ]
+            },
+            blockwork: {
+                title: "BLOCKWORK & MASONRY WALL INSPECTION (SHJ THERMAL INSULATION CODE)",
+                formNo: "QAQC-SHJ-06",
+                items: [
+                    { desc: "Block types match approved sample (Autoclaved Aerated AAC for perimeter insulation).", status: "OK", remarks: "AAC 200mm" },
+                    { desc: "Wall tie anchors fixed into concrete columns/walls at every 400mm vertical height.", status: "OK", remarks: "G.I. ties installed" },
+                    { desc: "RCC lintel beam and stiffener columns provided for openings exceeding 1.5m width.", status: "OK", remarks: "Lintels cast" },
+                    { desc: "Damp-proof course (DPC) membrane installed at bottom floor block layer.", status: "OK", remarks: "DPC installed" }
+                ]
+            },
+            plaster: {
+                title: "INTERNAL & EXTERNAL PLASTERING WORK INSPECTION REPORT",
+                formNo: "QAQC-SHJ-07",
+                items: [
+                    { desc: "Concrete surface hacked (min 70% area) and bonding key coat (spatterdash) applied.", status: "OK", remarks: "Key coat cured 3 days" },
+                    { desc: "Expanded metal chicken mesh installed at all concrete-to-blockwork joints & MEP chases.", status: "OK", remarks: "Mesh 200mm width" },
+                    { desc: "Plaster level pads (dabs) set plumb to ensure straightness and right angles.", status: "OK", remarks: "Plumb verified" },
+                    { desc: "Water curing conducted twice daily for a minimum period of 7 days post-plastering.", status: "OK", remarks: "Curing active" }
+                ]
+            },
+            waterproofing: {
+                title: "WATERPROOFING & SUNK SLAB PONDING TEST REPORT (24-48 HR TEST)",
+                formNo: "QAQC-SHJ-08",
+                items: [
+                    { desc: "Substrate surface cleaned, smoothed, and angle fillets (50x50mm) prepared at junctions.", status: "OK", remarks: "Fillets done" },
+                    { desc: "Approved SBS modified bituminous membrane (4mm thick) applied with 100mm overlaps.", status: "OK", remarks: "Torch-applied" },
+                    { desc: "Water tightness tested by 48-hour continuous ponding test (water depth min 100mm).", status: "OK", remarks: "No leak observed" },
+                    { desc: "Protection screed (50mm thick) laid immediately after consultant leak test sign-off.", status: "OK", remarks: "Screed cast" }
+                ]
+            },
+            plumbing: {
+                title: "PLUMBING & DRAINAGE PIPING INSPECTION REPORT (SEWA / BALADIYA)",
+                formNo: "QAQC-SHJ-09",
+                items: [
+                    { desc: "PPR pressure water pipes installed per SEWA guidelines and hydrostatic tested (1.5x pressure).", status: "OK", remarks: "15 Bar tested" },
+                    { desc: "UPVC drainage pipes laid with required gradient slope towards main SEWA inspection manhole.", status: "OK", remarks: "1:100 slope verified" },
+                    { desc: "Pipe sleeves provided through structural beams with approved fire-stop sealants.", status: "OK", remarks: "Fire-stopped" }
+                ]
+            },
+            firefighting: {
+                title: "FIRE FIGHTING & WET RISER SYSTEM REPORT (SHARJAH CIVIL DEFENSE)",
+                formNo: "QAQC-SHJ-10",
+                items: [
+                    { desc: "Seamless black steel schedule 40 pipes installed per Sharjah Civil Defense specs.", status: "OK", remarks: "SCD Approved" },
+                    { desc: "Hydrostatic pressure test conducted at 200 PSI for 2 hours with zero pressure drop.", status: "OK", remarks: "Zero drop" },
+                    { desc: "Fire sprinkler heads spaced per NFPA 13 rules and unobstructed by HVAC ducts.", status: "OK", remarks: "Clearances verified" }
+                ]
+            },
+            mep_coordination: {
+                title: "MEP SLEEVE & CEILING COORDINATION LAYOUT CLEARANCE REPORT",
+                formNo: "QAQC-SHJ-11",
+                items: [
+                    { desc: "Coordinated Composite Drawing (CCD) signed off by Architectural, Structural, & MEP engineers.", status: "OK", remarks: "No clashes" },
+                    { desc: "All slab penetrations, opening sizes, and sleeve invert levels matched against MEP risers.", status: "OK", remarks: "Verified" }
+                ]
+            }
+        };
+
+        // Persistent ERP Projects Data Store
+        let erpState = [
+            {
+                id: "prj-shj-2026-01",
+                name: "Aljada Residential Tower - Block C",
+                munRef: "SHJ-MUN-2026-8812",
+                contractor: "Meluha Construction LLC",
+                consultant: "CECC Engineering Consultants",
+                drawings: [
+                    { id: 1, code: "DWG-SHJ-STR-L12-04", disc: "Structural", title: "Level 12 Core Wall Rebar Layout", rev: "REV B", status: "Approved (IFC)", noc: "Approved" },
+                    { id: 2, code: "DWG-SHJ-MEP-L11-02", disc: "MEP Plumbing", title: "Level 11 MEP Shaft Riser Piping", rev: "REV A", status: "Approved (IFC)", noc: "Approved" }
+                ],
+                rmcDeliveries: [
+                    { id: 1, date: "2026-10-30 08:30", plant: "Unimix Sharjah", challan: "CH-SHJ-8812", truck: "SHJ 45120", grade: "C50/60 OPC", loc: "Level 12 Core Wall", qty: 12, temp: 28, slump: 175 },
+                    { id: 2, date: "2026-10-30 09:15", plant: "Unimix Sharjah", challan: "CH-SHJ-8813", truck: "SHJ 45121", grade: "C50/60 OPC", loc: "Level 12 Core Wall", qty: 12, temp: 29, slump: 170 }
+                ],
+                cubeTests: [
+                    { id: 1, cdate: "2026-10-02", refId: "CUBE-L11-001", elem: "Level 11 Columns", grade: "C50/60", lab: "Element Materials Lab Sharjah", age: "28-Day", load: 1350, str: 58.5, status: "PASS" },
+                    { id: 2, cdate: "2026-10-23", refId: "CUBE-L12-001", elem: "Level 12 Core Wall", grade: "C50/60", lab: "Element Materials Lab Sharjah", age: "7-Day", load: 980, str: 41.2, status: "PASS" }
+                ],
+                steelShipments: [
+                    { id: 1, date: "2026-10-25", challan: "STL-SHJ-9012", brand: "Emirates Steel Arkan", grade: "Grade B500B", dia: "T12-T32", wt: 48, millCert: "Verified", labTest: "Passed / Certified" }
+                ],
+                ipcBills: [
+                    { id: 1, ipcNo: "IPC-SHJ-SUB-005", sub: "Sharjah Rebar Steel Fixing LLC", scope: "Rebar Cutting & Fixing", loc: "Level 11-12 Core", claim: 125000, qcClear: "Cleared 100%", cert: 118000 }
+                ]
+            }
+        ];
+
+        let activeProjectId = "prj-shj-2026-01";
+        let chartItp = null;
+        let chartCubes = null;
+
+        window.onload = function() {
+            loadFromStorage();
+            renderProjectSelect();
+            loadActiveProjectData();
+            initCharts();
+            document.getElementById('chk-date').value = new Date().toISOString().split('T')[0];
+        };
+
+        function getActiveProject() {
+            return erpState.find(p => p.id === activeProjectId) || erpState[0];
+        }
+
+        function saveState() {
+            localStorage.setItem("sharjah_qc_erp_state_2026", JSON.stringify(erpState));
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem("sharjah_qc_erp_state_2026");
+            if (saved) {
+                try { erpState = JSON.parse(saved); } catch(e) { console.error("Storage error", e); }
+            }
+        }
+
+        function renderProjectSelect() {
+            const select = document.getElementById("projectSelect");
+            select.innerHTML = erpState.map(p => `<option value="${p.id}">${p.name} (${p.munRef})</option>`).join("");
+            select.value = activeProjectId;
+        }
+
+        function switchProject(id) {
+            activeProjectId = id;
+            loadActiveProjectData();
+        }
+
+        function loadActiveProjectData() {
+            const p = getActiveProject();
+            document.getElementById("dashProjectTitle").innerText = `${p.name} (${p.munRef})`;
+            document.getElementById("cfg-proj-name").value = p.name;
+            document.getElementById("cfg-mun-ref").value = p.munRef;
+            document.getElementById("cfg-contractor").value = p.contractor;
+            document.getElementById("cfg-consultant").value = p.consultant;
+
+            document.getElementById("lbl-proj-name").innerText = p.name;
+            document.getElementById("lbl-contractor").innerText = p.contractor;
+            document.getElementById("lbl-consultant").innerText = p.consultant;
+            document.getElementById("print-baladiya-ref").innerText = p.munRef;
+
+            renderDrawingTable();
+            renderRMCTable();
+            renderCubeTable();
+            renderSteelTable();
+            renderBillTable();
+            loadChecklistTemplate();
+            updateKPIs();
+        }
+
+        function loadChecklistTemplate() {
+            const tradeKey = document.getElementById("chk-trade-select").value;
+            const tpl = tradeChecklists[tradeKey] || tradeChecklists.reinforcement;
+            const p = getActiveProject();
+
+            document.getElementById("report-main-title").innerText = tpl.title;
+            const tbody = document.getElementById("checklist-tbody");
+
+            tbody.innerHTML = tpl.items.map((item, idx) => `
+                <tr>
+                    <td class="p-2 border border-slate-300 text-center font-bold text-slate-700">${idx + 1}</td>
+                    <td class="p-2 border border-slate-300 font-medium text-slate-900">${item.desc}</td>
+                    <td class="p-2 border border-slate-300 text-center">
+                        <select class="border rounded px-2 py-0.5 text-xs font-bold ${item.status==='OK'?'text-emerald-700 bg-emerald-50':'text-rose-700 bg-rose-50'}">
+                            <option value="OK" ${item.status==='OK'?'selected':''}>✅ VERIFIED OK</option>
+                            <option value="FAIL" ${item.status==='FAIL'?'selected':''}>❌ REJECTED</option>
+                            <option value="NA" ${item.status==='NA'?'selected':''}>➖ NOT APPLICABLE</option>
+                        </select>
+                    </td>
+                    <td class="p-2 border border-slate-300">
+                        <input type="text" class="w-full border-b border-dashed border-slate-300 bg-transparent outline-none font-medium text-slate-800" value="${item.remarks}">
+                    </td>
+                    <td class="p-2 border border-slate-300 text-center no-print">
+                        <button onclick="this.closest('tr').remove()" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function addCustomChecklistItem() {
+            const tbody = document.getElementById("checklist-tbody");
+            const rowCount = tbody.children.length + 1;
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="p-2 border border-slate-300 text-center font-bold text-slate-700">${rowCount}</td>
+                <td class="p-2 border border-slate-300"><input type="text" class="w-full border p-1 rounded text-xs" value="Additional custom site check clause..."></td>
+                <td class="p-2 border border-slate-300 text-center">
+                    <select class="border rounded px-2 py-0.5 text-xs font-bold text-emerald-700 bg-emerald-50">
+                        <option value="OK">✅ VERIFIED OK</option>
+                        <option value="FAIL">❌ REJECTED</option>
+                        <option value="NA">➖ NOT APPLICABLE</option>
+                    </select>
+                </td>
+                <td class="p-2 border border-slate-300"><input type="text" class="w-full border-b border-dashed border-slate-300 bg-transparent outline-none text-xs" value="Inspected on site"></td>
+                <td class="p-2 border border-slate-300 text-center no-print">
+                    <button onclick="this.closest('tr').remove()" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function autoFillCurrentChecklist() {
+            const p = getActiveProject();
+            document.getElementById("chk-rep-no").value = "WIR-SHJ-2026-" + Math.floor(100 + Math.random()*800);
+            document.getElementById("chk-location").value = "Level 12 - Core Wall & Slab Pour 2";
+            document.getElementById("lbl-rep-no").innerText = document.getElementById("chk-rep-no").value;
+            document.getElementById("lbl-location").innerText = document.getElementById("chk-location").value;
+            alert("Checklist details auto-populated with active project parameters.");
+        }
+
+        function renderDrawingTable() {
+            const p = getActiveProject();
+            const tbody = document.getElementById("drawing-table-tbody");
+            tbody.innerHTML = p.drawings.map((d, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2.5 font-mono font-bold text-shj-blue">${d.code}</td>
+                    <td class="p-2.5 font-semibold text-slate-700">${d.disc}</td>
+                    <td class="p-2.5 font-bold text-slate-800">${d.title}</td>
+                    <td class="p-2.5 font-mono font-bold text-shj-teal">${d.rev}</td>
+                    <td class="p-2.5"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">${d.status}</span></td>
+                    <td class="p-2.5 font-bold text-slate-800">${d.noc}</td>
+                    <td class="p-2.5 text-center">
+                        <button onclick="deleteDrawing(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openDrawingModal() { document.getElementById("modalDrawing").classList.remove("hidden"); }
+        function saveDrawingModal() {
+            const p = getActiveProject();
+            const code = document.getElementById("m-dwg-id").value || "DWG-001";
+            const disc = document.getElementById("m-dwg-disc").value;
+            const title = document.getElementById("m-dwg-title").value || "Drawing";
+            const rev = document.getElementById("m-dwg-rev").value || "REV A";
+            const status = document.getElementById("m-dwg-status").value;
+
+            p.drawings.push({ id: Date.now(), code, disc, title, rev, status, noc: "Approved" });
+            saveState();
+            closeModal('modalDrawing');
+            renderDrawingTable();
+        }
+
+        function deleteDrawing(idx) {
+            const p = getActiveProject();
+            p.drawings.splice(idx, 1);
+            saveState();
+            renderDrawingTable();
+        }
+
+        function renderRMCTable() {
+            const p = getActiveProject();
+            const tbody = document.getElementById("rmc-table-tbody");
+            tbody.innerHTML = p.rmcDeliveries.map((r, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-mono text-slate-600">${r.date}</td>
+                    <td class="p-2 font-bold text-slate-800">${r.plant}</td>
+                    <td class="p-2 font-mono font-bold text-shj-blue">${r.challan}</td>
+                    <td class="p-2 font-semibold">${r.truck}</td>
+                    <td class="p-2 font-extrabold text-teal-800">${r.grade}</td>
+                    <td class="p-2">${r.loc}</td>
+                    <td class="p-2 font-bold text-slate-900">${r.qty} m³</td>
+                    <td class="p-2 font-bold ${r.temp <= 32 ? 'text-emerald-700' : 'text-rose-700'}">${r.temp}°C</td>
+                    <td class="p-2 font-semibold">${r.slump} mm</td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteRMC(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openRMCModal() { document.getElementById("modalRMC").classList.remove("hidden"); }
+        function saveRMCModal() {
+            const p = getActiveProject();
+            const plant = document.getElementById("m-rmc-plant").value || "Unimix Sharjah";
+            const challan = document.getElementById("m-rmc-challan").value || "CH-100";
+            const truck = document.getElementById("m-rmc-truck").value || "SHJ 100";
+            const grade = document.getElementById("m-rmc-grade").value || "C50/60";
+            const loc = document.getElementById("m-rmc-loc").value || "Core Wall";
+            const qty = parseFloat(document.getElementById("m-rmc-qty").value) || 10;
+            const temp = parseFloat(document.getElementById("m-rmc-temp").value) || 28;
+            const slump = parseFloat(document.getElementById("m-rmc-slump").value) || 170;
+
+            p.rmcDeliveries.push({ id: Date.now(), date: new Date().toISOString().replace('T', ' ').substring(0, 16), plant, challan, truck, grade, loc, qty, temp, slump });
+            saveState();
+            closeModal('modalRMC');
+            renderRMCTable();
+        }
+
+        function deleteRMC(idx) {
+            const p = getActiveProject();
+            p.rmcDeliveries.splice(idx, 1);
+            saveState();
+            renderRMCTable();
+        }
+
+        function renderCubeTable() {
+            const p = getActiveProject();
+            const tbody = document.getElementById("cube-table-tbody");
+            tbody.innerHTML = p.cubeTests.map((c, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2 font-mono text-slate-600">${c.cdate}</td>
+                    <td class="p-2 font-mono font-bold text-shj-blue">${c.refId}</td>
+                    <td class="p-2 font-bold text-slate-800">${c.elem}</td>
+                    <td class="p-2 font-bold">${c.grade}</td>
+                    <td class="p-2 text-slate-700">${c.lab}</td>
+                    <td class="p-2 font-semibold text-shj-teal">${c.age}</td>
+                    <td class="p-2 font-mono font-bold">${c.load} kN</td>
+                    <td class="p-2 font-extrabold text-emerald-700 text-sm">${c.str} N/mm²</td>
+                    <td class="p-2"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">${c.status}</span></td>
+                    <td class="p-2 text-center">
+                        <button onclick="deleteCube(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openCubeModal() { document.getElementById("modalCube").classList.remove("hidden"); }
+        function saveCubeModal() {
+            const p = getActiveProject();
+            const refId = document.getElementById("m-cube-id").value || "CUBE-001";
+            const elem = document.getElementById("m-cube-elem").value || "Core Wall";
+            const grade = document.getElementById("m-cube-grade").value || "C50/60";
+            const lab = document.getElementById("m-cube-lab").value || "Element Lab Sharjah";
+            const age = document.getElementById("m-cube-age").value;
+            const str = parseFloat(document.getElementById("m-cube-str").value) || 55;
+
+            p.cubeTests.push({ id: Date.now(), cdate: new Date().toISOString().split('T')[0], refId, elem, grade, lab, age, load: 1250, str, status: "PASS" });
+            saveState();
+            closeModal('modalCube');
+            renderCubeTable();
+        }
+
+        function deleteCube(idx) {
+            const p = getActiveProject();
+            p.cubeTests.splice(idx, 1);
+            saveState();
+            renderCubeTable();
+        }
+
+        function renderSteelTable() {
+            const p = getActiveProject();
+            const tbody = document.getElementById("steel-table-tbody");
+            tbody.innerHTML = p.steelShipments.map((s, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2.5 font-mono text-slate-600">${s.date}</td>
+                    <td class="p-2.5 font-mono font-bold text-shj-blue">${s.challan}</td>
+                    <td class="p-2.5 font-bold text-slate-800">${s.brand}</td>
+                    <td class="p-2.5 font-semibold text-teal-800">${s.grade}</td>
+                    <td class="p-2.5 font-mono">${s.dia}</td>
+                    <td class="p-2.5 font-extrabold text-slate-900">${s.wt} MT</td>
+                    <td class="p-2.5 font-semibold text-emerald-700">${s.millCert}</td>
+                    <td class="p-2.5 font-bold text-emerald-800">${s.labTest}</td>
+                    <td class="p-2.5 text-center">
+                        <button onclick="deleteSteel(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openSteelModal() { document.getElementById("modalSteel").classList.remove("hidden"); }
+        function saveSteelModal() {
+            const p = getActiveProject();
+            const challan = document.getElementById("m-steel-challan").value || "STL-100";
+            const brand = document.getElementById("m-steel-brand").value || "Emirates Steel";
+            const grade = document.getElementById("m-steel-grade").value;
+            const dia = document.getElementById("m-steel-dia").value || "T12-T25";
+            const wt = parseFloat(document.getElementById("m-steel-wt").value) || 20;
+            const labTest = document.getElementById("m-steel-test").value;
+
+            p.steelShipments.push({ id: Date.now(), date: new Date().toISOString().split('T')[0], challan, brand, grade, dia, wt, millCert: "Verified", labTest });
+            saveState();
+            closeModal('modalSteel');
+            renderSteelTable();
+            updateKPIs();
+        }
+
+        function deleteSteel(idx) {
+            const p = getActiveProject();
+            p.steelShipments.splice(idx, 1);
+            saveState();
+            renderSteelTable();
+            updateKPIs();
+        }
+
+        function renderBillTable() {
+            const p = getActiveProject();
+            const tbody = document.getElementById("bill-table-tbody");
+            tbody.innerHTML = p.ipcBills.map((b, idx) => `
+                <tr class="hover:bg-slate-50 border-b">
+                    <td class="p-2.5 font-mono font-bold text-shj-blue">${b.ipcNo}</td>
+                    <td class="p-2.5 font-bold text-slate-800">${b.sub}</td>
+                    <td class="p-2.5 text-slate-700">${b.scope}</td>
+                    <td class="p-2.5">${b.loc}</td>
+                    <td class="p-2.5 font-bold text-slate-900">AED ${b.claim.toLocaleString()}</td>
+                    <td class="p-2.5 font-bold text-emerald-700">${b.qcClear}</td>
+                    <td class="p-2.5 font-extrabold text-emerald-800">AED ${b.cert.toLocaleString()}</td>
+                    <td class="p-2.5 text-center">
+                        <button onclick="deleteBill(${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openBillModal() { document.getElementById("modalBill").classList.remove("hidden"); }
+        function saveBillModal() {
+            const p = getActiveProject();
+            const ipcNo = document.getElementById("m-bill-ipc").value || "IPC-001";
+            const sub = document.getElementById("m-bill-sub").value || "Subcontractor";
+            const scope = document.getElementById("m-bill-scope").value || "Trade Scope";
+            const loc = document.getElementById("m-bill-loc").value || "Site Location";
+            const claim = parseFloat(document.getElementById("m-bill-claim").value) || 50000;
+            const cert = parseFloat(document.getElementById("m-bill-cert").value) || 48000;
+
+            p.ipcBills.push({ id: Date.now(), ipcNo, sub, scope, loc, claim, qcClear: "Cleared 100%", cert });
+            saveState();
+            closeModal('modalBill');
+            renderBillTable();
+            updateKPIs();
+        }
+
+        function deleteBill(idx) {
+            const p = getActiveProject();
+            p.ipcBills.splice(idx, 1);
+            saveState();
+            renderBillTable();
+            updateKPIs();
+        }
+
+        function saveProjectConfig() {
+            const p = getActiveProject();
+            p.name = document.getElementById("cfg-proj-name").value;
+            p.munRef = document.getElementById("cfg-mun-ref").value;
+            p.contractor = document.getElementById("cfg-contractor").value;
+            p.consultant = document.getElementById("cfg-consultant").value;
+
+            saveState();
+            renderProjectSelect();
+            loadActiveProjectData();
+            alert("Sharjah Project Configuration Updated!");
+        }
+
+        function updateKPIs() {
+            const p = getActiveProject();
+            const totalSteel = p.steelShipments.reduce((sum, s) => sum + s.wt, 0);
+            const totalIpc = p.ipcBills.reduce((sum, b) => sum + b.cert, 0);
+
+            document.getElementById("kpi-steel-qty").innerText = `${totalSteel} MT`;
+            document.getElementById("kpi-ipc-val").innerText = `AED ${(totalIpc/1000000).toFixed(2)}M`;
+        }
+
+        function initCharts() {
+            const ctx1 = document.getElementById('chart-itp-status').getContext('2d');
+            chartItp = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Reinforcement', 'Formwork', 'Concrete Pour', 'Waterproofing', 'MEP Riser', 'Blockwork'],
+                    datasets: [
+                        { label: 'Passed Inspections', data: [42, 38, 30, 22, 18, 15], backgroundColor: '#0d9488' },
+                        { label: 'Pending Consultant Signoff', data: [3, 2, 1, 2, 1, 2], backgroundColor: '#d97706' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctx2 = document.getElementById('chart-cubes-pie').getContext('2d');
+            chartCubes = new Chart(ctx2, {
+                type: 'pie',
+                data: {
+                    labels: ['BS EN Pass (>50 N/mm²)', 'Early Age 7-Day Pass', 'Awaiting 28-Day Test'],
+                    datasets: [{
+                        data: [85, 12, 3],
+                        backgroundColor: ['#059669', '#1d4ed8', '#d97706']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active-tab'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active-tab');
+        }
+
+        function openNewProjectModal() { document.getElementById("modalNewProject").classList.remove("hidden"); }
+        function saveNewProjectModal() {
+            const name = document.getElementById("m-proj-name").value || "New Sharjah Project";
+            const munRef = document.getElementById("m-proj-mun").value || "SHJ-MUN-2026-9900";
+
+            const newProj = {
+                id: "prj-shj-" + Date.now(),
+                name,
+                munRef,
+                contractor: "Meluha Construction LLC",
+                consultant: "CECC Engineering Consultants",
+                drawings: [],
+                rmcDeliveries: [],
+                cubeTests: [],
+                steelShipments: [],
+                ipcBills: []
+            };
+
+            erpState.push(newProj);
+            activeProjectId = newProj.id;
+            saveState();
+            closeModal('modalNewProject');
+            renderProjectSelect();
+            loadActiveProjectData();
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+        function exportERPJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(erpState, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", "Sharjah_Site_Operations_QAQC_ERP_Backup.json");
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function importERPJSON(e) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const imported = JSON.parse(evt.target.result);
+                    if (Array.isArray(imported)) {
+                        erpState = imported;
+                        activeProjectId = erpState[0].id;
+                        saveState();
+                        renderProjectSelect();
+                        loadActiveProjectData();
+                    }
+                } catch(err) { alert("Invalid ERP JSON file format!"); }
+            };
+            reader.readAsText(e.target.files[0]);
+        }
+    </script>
+</body>
+</html>
